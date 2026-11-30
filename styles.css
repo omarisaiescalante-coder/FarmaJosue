@@ -33,12 +33,8 @@
 .proveedores-acciones { grid-column: 1 / -1; display: flex; gap: 12px; flex-wrap: wrap; }
 .proveedores-modal [data-aviso] { color: #194fb9; margin: 16px 0; }
 .proveedores-modal td:last-child button { margin: 3px; }
-.compras-encabezado .proveedores-acceso { width: 100%; margin-top: 10px; padding: 6px 8px; font-size: 12px; color: white; border-color: #ffffff70; background: #ffffff10; }
-.compras-encabezado .proveedores-acceso:hover { background: #ffffff25; }
 .proveedores-combobox { position: relative; }
-.compras-encabezado #buscarProveedor { background: white; color: #243c60; border: 1px solid #ccd8e9; padding-right: 34px; }
-.proveedores-flecha { position: absolute; top: 0; right: 0; width: 32px; height: 100%; padding: 0; border: 0; background: transparent; color: #2463df; font-size: 24px; }
-.proveedores-flecha:hover { background: #edf3ff; }
+.compras-encabezado #buscarProveedor { background: white; color: #243c60; border: 1px solid #ccd8e9; }
 .proveedores-opciones { position: fixed; inset: auto; margin: 0; padding: 4px 0; max-height: 200px; overflow-y: auto; border: 1px solid #ccd8e9; border-radius: 10px; background: white; box-shadow: 0 8px 24px #12346530; }
 .proveedores-opciones button { display: block; width: 100%; border: 0; border-radius: 0; padding: 9px 10px; background: transparent; color: #243c60; text-align: left; font-size: 13px; overflow-wrap: anywhere; }
 .proveedores-opciones button:hover, .proveedores-opciones button:focus { background: #edf3ff; color: #194fb9; }
@@ -1154,11 +1150,12 @@ body[data-module="ventas"] [data-cantidad-venta][aria-invalid="true"] { border-c
 .venta-dialogo-icono svg { width: 1.45rem; height: 1.45rem; }
 .venta-icono-exito, #dialogoVenta[data-estado="exitosa"] .venta-icono-resumen { display: none; }
 #dialogoVenta[data-estado="exitosa"] .venta-icono-exito { display: block; }
-#dialogoVenta[data-estado="exitosa"] .venta-dialogo-cabecera {
-    background: linear-gradient(115deg, #e6f7ef, #f5fcf8);
-    border-bottom-color: #d7eddf;
+#dialogoVenta[data-estado="exitosa"] #imprimirRecibo {
+    background: #16704f;
+    color: #fff;
+    border: 1px solid #16704f;
 }
-#dialogoVenta[data-estado="exitosa"] .venta-dialogo-icono { color: #146247; background: #d0efdd; }
+#dialogoVenta[data-estado="exitosa"] #imprimirRecibo:hover { background: #10583e; }
 .venta-dialogo-etiqueta { color: #475e78; font-size: .69rem; font-weight: 700; letter-spacing: .12em; }
 #tituloDialogoVenta { margin: .14rem 0; font-size: 1.5rem; line-height: 1.2; }
 .venta-dialogo-cabecera p { margin: .3rem 0 0; color: #4e6178; font-size: .87rem; }
