@@ -97,7 +97,10 @@
         const historial = lote.historial_ediciones?.length ? lote.historial_ediciones : lote.fecha_edicion
             ? [{ id_edicion: 'ultima', fecha_edicion: lote.fecha_edicion, razon_edicion: lote.razon_edicion }] : [];
         campo('fecha_edicion', 'Última edición', undefined, []);
-        if (historial.length) historial.forEach(edicion => campos.fecha_edicion.add(new Option(`${edicion.fecha_edicion}${edicion.revision ? ` · Edición ${edicion.revision}` : ''}`, String(edicion.id_edicion))));
+        if (historial.length) historial.forEach(edicion => campos.fecha_edicion.add(new Option(
+            [edicion.fecha_edicion, edicion.revision ? `Edición ${edicion.revision}` : '', edicion.autor].filter(Boolean).join(' · '),
+            String(edicion.id_edicion)
+        )));
         else campos.fecha_edicion.add(new Option('Sin edición', ''));
         campos.fecha_edicion.onchange = () => {
             const seleccionada = historial.find(e => String(e.id_edicion) === campos.fecha_edicion.value);

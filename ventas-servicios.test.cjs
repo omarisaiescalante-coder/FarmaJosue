@@ -10,7 +10,7 @@ function escenario() {
             consultas.push({ sql, args });
             if (sql.includes('FROM usuarios')) return [[{ id_usuario: 1 }]];
             if (sql.includes('FROM medicamentos WHERE')) return [[{ id_medicamento: 1, aplica_isv: 1 }]];
-            if (sql.includes('FROM medicamento_presentaciones') && !sql.includes('JOIN')) return [[]];
+            if (sql.includes('FROM medicamento_presentaciones p') && sql.includes('JOIN lote l')) return [[]];
             if (sql.includes('FOR UPDATE') && sql.includes('JOIN medicamentos')) return [[{
                 id_presentacion: 1, id_medicamento: 1, nombre: 'Ejemplo', nombre_presentacion: 'Unidad',
                 unidades_stock: 1, stock_total: 10, precio_venta: '100.00', aplica_isv: 1,
@@ -40,10 +40,22 @@ test('guarda el mismo descuento, impuesto, total y cambio que la pantalla', asyn
     const e = escenario();
     const resultado = await ventas.guardar(e.db, { id_usuario: 1 }, datos);
     const insert = e.consultas.find(c => c.sql.startsWith('INSERT INTO ventas'));
-    assert.deepEqual(insert.args.slice(3), ['200.00', '50.00', '22.50', '172.50', 'Efectivo', 0, '200.00', '27.50']);
+    assert.deepEqual(insert.args.slice(3), ['200.00', '50.00', '22.50', '172.50', 'Efectivo', 0, '200.00', '27.50', null]);
     assert.equal(resultado.cambio, '27.50');
     assert.equal(resultado.total, '172.50');
     assert.deepEqual(e.estado(), { rollback: false, commit: true, liberada: true });
+});
+
+test('revierte la venta si cambió un precio después de confirmarla', async () => {
+    const e = escenario();
+    const resultado = await ventas.guardar(e.db, { id_usuario: 1 }, {
+        ...datos,
+        items: [{ id_presentacion: 1, cantidad: 2, precio_centavos: 9500 }],
+        confirmacion: { subtotal: 19000, descuento: 4750, isv: 2138, total: 16388 },
+    });
+    assert.deepEqual(resultado, { requiereConfirmacion: true });
+    assert(!e.consultas.some(c => c.sql.startsWith('INSERT')));
+    assert.deepEqual(e.estado(), { rollback: true, commit: false, liberada: true });
 });
 
 test('rechaza pago insuficiente sin registrar venta y revierte la transacción', async () => {
@@ -54,7 +66,7 @@ test('rechaza pago insuficiente sin registrar venta y revierte la transacción',
 });
 
 test('valida edad y DNI en el servidor', async () => {
-    for (const cambios of [{ edad: -1 }, { edad: 121 }, { dni: 'invalido' }]) {
+    for (const cambios of [{ edad: -1 }, { edad: 121 }, { dni: 'invalido' }, { dni: '0801-2000-12345', edad: 80 }]) {
         const e = escenario();
         await assert.rejects(ventas.guardar(e.db, { id_usuario: 1 }, { ...datos, ...cambios }));
         assert(!e.consultas.some(c => c.sql.startsWith('INSERT')));

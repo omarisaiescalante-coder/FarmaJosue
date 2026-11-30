@@ -61,6 +61,6 @@ contextBridge.exposeInMainWorld('farmacia', {
     const { contextBridge: puente, ipcRenderer: ipc } = require('electron');
     puente.exposeInMainWorld('reportesMedicamentos', {
         reporteVencimientos: (datos) => ipc.invoke('medicamentos:reporteVencimientos', datos),
-        reportePdf: () => ipc.invoke('medicamentos:reportePdf'),
+        reportePdf: datos => ipc.invoke('medicamentos:reportePdf', datos),
     });
 }

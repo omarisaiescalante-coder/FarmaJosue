@@ -58,40 +58,43 @@ function etiqueta(pres) {
 // ---------- Búsqueda de medicamentos ----------
 // Unidades de un medicamento (en su lote visible) que ya están en la venta actual.
 const reservadasEnLote = (idMed, idLote) => lineas()
-    .filter((l) => l.id_medicamento === idMed && (idLote == null || l.id_lote == null || l.id_lote === idLote))
+    .filter((l) => l.id_medicamento === idMed && l.id_lote === idLote)
     .reduce((s, l) => s + l.cantidad * l.unidades_stock, 0);
+const loteVisible = pres => pres.id_lote ?? (pres.lotes_compatibles === 1 ? pres.id_lote_catalogo : null);
 
 function pintarResultados() {
     const q = normalizar($('buscarMedicamento').value.trim());
     const lista = catalogo.medicamentos.filter((m) => normalizar(m.nombre).includes(q) || normalizar(m.codigo).includes(q)).slice(0, 50);
     const porMedicamento = new Map();
     for (const pres of catalogo.presentaciones) {
-        const idLote = pres.id_lote_catalogo ?? pres.id_lote;
-        const grupo = porMedicamento.get(pres.id_medicamento);
-        if (!grupo) {
-            porMedicamento.set(pres.id_medicamento, { idLote, presentaciones: [pres] });
-        } else if (grupo.idLote === idLote) {
-            grupo.presentaciones.push(pres);
-        }
+        if (!porMedicamento.has(pres.id_medicamento)) porMedicamento.set(pres.id_medicamento, new Map());
+        const lotes = porMedicamento.get(pres.id_medicamento);
+        const idLote = loteVisible(pres);
+        if (!lotes.has(idLote)) lotes.set(idLote, []);
+        lotes.get(idLote).push(pres);
     }
     $('resultados').innerHTML = lista.map((m) => {
-        const pres = porMedicamento.get(m.id_medicamento)?.presentaciones || [];
-        const lote = pres[0];
-        const existencias = lote
-            ? window.textoStockEmpaque(lote, Math.max(0,
-                    Number(lote.cantidad_disponible ?? m.stock_total) - reservadasEnLote(m.id_medicamento, lote.id_lote))
-            )
-            : '';
+        const lotes = porMedicamento.get(m.id_medicamento) || new Map();
         return `<div class="list-group-item">
             <div class="d-flex justify-content-between align-items-center">
                 <strong>${escapar(m.nombre)}${m.restriccion === 'Con Receta Medica' ? ' <span class="badge text-bg-warning">Receta</span>' : ''}</strong>
-                <small class="text-secondary">${escapar(existencias)}</small>
             </div>
-            ${pres.map((p) => `<div class="d-flex justify-content-between align-items-center mt-1">
-                <span>${escapar(etiqueta(p))}: <strong>L. ${Number(p.precio_venta).toFixed(2)}</strong></span>
-                <button class="btn btn-sm btn-success" type="button" data-mas="${p.id_presentacion}"
-                    aria-label="Agregar ${escapar(etiqueta(p))} de ${escapar(m.nombre)}">+</button>
-            </div>`).join('')}
+            ${[...lotes].map(([idLote, presentaciones]) => {
+                const lote = presentaciones[0];
+                const identificacion = idLote === null
+                    ? 'Lotes anteriores'
+                    : `Lote ${escapar(lote.numero_lote || idLote)} · Vence ${escapar(lote.vence_lote)}`;
+                return `<div class="border-top mt-2 pt-2"><small class="text-secondary">${identificacion}</small>
+                    ${presentaciones.map(p => {
+                        const disponible = Math.max(0, Number(p.cantidad_disponible ?? m.stock_total) - reservadasEnLote(m.id_medicamento, idLote));
+                        const stock = Math.floor(disponible / p.unidades_stock);
+                        return `<div class="d-flex justify-content-between align-items-center mt-1">
+                            <span>${escapar(etiqueta(p))}: <strong>L. ${Number(p.precio_venta).toFixed(2)}</strong> · ${stock} disponibles</span>
+                            <button class="btn btn-sm btn-success" type="button" data-mas="${p.id_presentacion}" ${stock < 1 ? 'disabled' : ''}
+                                aria-label="Agregar ${escapar(etiqueta(p))} de ${escapar(m.nombre)}">+</button>
+                        </div>`;
+                    }).join('')}</div>`;
+            }).join('') || '<small class="text-secondary">Sin presentaciones disponibles</small>'}
         </div>`;
     }).join('') || '<div class="list-group-item text-secondary">No se encontraron medicamentos.</div>';
 }
@@ -122,14 +125,12 @@ function fijarCantidad(id, nueva) {
     const otras = unidadesReservadas(med.id_medicamento) - actual * unidadesStock;
     if (otras + nueva * unidadesStock > Number(med.stock_total))
         return 'No hay existencias suficientes de ' + med.nombre + '.';
-    if (pres.id_lote) {
-        const reservadas = lineas().filter(l => l.id_lote === pres.id_lote && l.id_presentacion !== id)
-            .reduce((s, l) => s + l.cantidad * l.unidades_stock, 0);
-        if (reservadas + nueva * unidadesStock > Number(pres.cantidad_disponible))
-            return 'No hay existencias suficientes del lote seleccionado.';
-    }
+    const idLote = loteVisible(pres);
+    const otrasEnLote = reservadasEnLote(med.id_medicamento, idLote) - actual * unidadesStock;
+    if (otrasEnLote + nueva * unidadesStock > Number(pres.cantidad_disponible ?? med.stock_total))
+        return 'No hay existencias suficientes en los lotes para esta presentación.';
     carrito.set(id, {
-        id_lote: pres.id_lote,
+        id_lote: idLote,
         id_presentacion: id, id_medicamento: med.id_medicamento, nombre: med.nombre, restriccion: med.restriccion,
         presentacion: etiqueta(pres), precioCentavos: Math.round(Number(pres.precio_venta) * 100),
         unidades_stock: unidadesStock, aplicaIsv: Number(med.aplica_isv) === 1, cantidad: nueva,
@@ -139,10 +140,16 @@ function fijarCantidad(id, nueva) {
 
 // ---------- Cálculos ----------
 function edadIngresada() {
+    const dni = $('dni').value;
+    if (C.edadLimite(dni)) {
+        return C.edadDesdeFechaNacimiento(dni, $('fechaNacimiento').value) ?? NaN;
+    }
     const v = $('edad').value;
     if (v === '') return null;
     const n = Number(v);
-    return Number.isInteger(n) && n >= 0 && n <= 120 ? n : NaN;
+    const estimada = C.edadDesdeDni(dni);
+    const coincide = estimada === null || n === estimada || n === estimada - 1;
+    return Number.isInteger(n) && n >= 0 && n <= 120 && coincide ? n : NaN;
 }
 function calcular() {
     const edad = edadIngresada();
@@ -173,7 +180,9 @@ function errorVenta(calc) {
     const dni = $('dni').value;
     if (hayReceta() && !dni) return 'El DNI es obligatorio: hay medicamentos con receta médica.';
     if (dni && !C.dniValido(dni)) return 'Ingresa un DNI válido (0000-0000-00000).';
-    if (Number.isNaN(edadIngresada())) return 'La edad del cliente no es válida.';
+    if (Number.isNaN(edadIngresada())) return C.edadLimite(dni)
+        ? 'Ingresa una fecha de nacimiento válida para verificar el descuento.'
+        : 'Revisa que la edad del cliente sea válida y coincida con el DNI.';
     if ($('metodoPago').value === 'Efectivo') {
         const r = recibidoCentavos();
         if (r === null) return 'Ingresa el dinero recibido del cliente.';
@@ -213,6 +222,15 @@ function pintarCarrito() {
 }
 
 function actualizarVenta() {
+    const requiereFecha = C.edadLimite($('dni').value);
+    $('verificarEdad').hidden = !requiereFecha;
+    $('edad').readOnly = requiereFecha;
+    if (!requiereFecha) $('fechaNacimiento').value = '';
+    else {
+        edadManual = false;
+        const edad = C.edadDesdeFechaNacimiento($('dni').value, $('fechaNacimiento').value);
+        $('edad').value = edad ?? '';
+    }
     const calc = calcular();
     $('resSubtotal').textContent = lempiras(calc.subtotal);
     // Los dos descuentos por edad siempre se muestran; solo se aplica (y resalta) el que corresponde a la edad.
@@ -240,6 +258,7 @@ function limpiarVenta() {
     $('buscarMedicamento').value = '';
     $('dni').value = '';
     $('edad').value = '';
+    $('fechaNacimiento').value = '';
     $('recibido').value = '';
     $('metodoPago').value = 'Efectivo';
     edadManual = false;
@@ -335,6 +354,7 @@ $('dni').addEventListener('input', (e) => {
         }
     }
 
+    if (dniAnterior !== formateado) $('fechaNacimiento').value = '';
     campo.value = formateado;
     dniAnterior = formateado;
     const pos = posicionTrasDigitos(formateado, Math.min(antes, 13));
@@ -350,6 +370,7 @@ $('dni').addEventListener('blur', () => { dniTocado = true; actualizarVenta(); }
 $('edad').addEventListener('input', () => {
     $('edad').value = $('edad').value.replace(/\D/g, '').slice(0, 3);   // solo números, máximo 3 dígitos
     edadManual = $('edad').value !== ''; actualizarVenta(); });
+$('fechaNacimiento').addEventListener('input', actualizarVenta);
 $('metodoPago').addEventListener('change', actualizarVenta);
 
 $('recibido').addEventListener('input', actualizarVenta);
@@ -374,6 +395,8 @@ $('guardarButton').addEventListener('click', () => {
     $('confirmacionVenta').hidden = false;
     $('resultadoVenta').hidden = true;
     $('errorConfirmacionVenta').textContent = '';
+    $('confirmarReceta').hidden = !hayReceta();
+    $('recetaPresentada').checked = false;
     $('lineasConfirmacionVenta').innerHTML = lineas().map(l => `
         <tr>
             <td>${escapar(l.nombre)} <small>(${escapar(l.presentacion)})</small></td>
@@ -430,9 +453,15 @@ dialogoVenta.addEventListener('cancel', e => {
 
 $('continuarVenta').addEventListener('click', async () => {
     if (guardandoVenta) return;
-    const error = errorVenta(calcular());
+    const calc = calcular();
+    const error = errorVenta(calc);
     if (error) {
         mostrarMensaje(error);
+        return;
+    }
+    if (hayReceta() && !$('recetaPresentada').checked) {
+        $('errorConfirmacionVenta').textContent = 'Confirma que el cliente presentó la receta médica.';
+        $('recetaPresentada').focus();
         return;
     }
 
@@ -445,15 +474,31 @@ $('continuarVenta').addEventListener('click', async () => {
         const r = await window.farmacia.guardarVenta({
             dni: $('dni').value || null,
             edad: edadIngresada(),
+            fecha_nacimiento: $('fechaNacimiento').value || null,
             metodo_pago: $('metodoPago').value,
             monto_recibido: efectivo ? recibidoCentavos() / 100 : null,
-            items: lineas().map((l) => ({ id_presentacion: l.id_presentacion, cantidad: l.cantidad })),
+            confirmacion: { subtotal: calc.subtotal, descuento: calc.descuento, isv: calc.isv, total: calc.total },
+            receta_presentada: $('recetaPresentada').checked,
+            items: lineas().map((l) => ({ id_presentacion: l.id_presentacion, cantidad: l.cantidad, precio_centavos: l.precioCentavos })),
         });
         if (r.error) throw new Error(r.error);
+        if (r.datos.requiereConfirmacion) {
+            const anteriores = lineas();
+            await iniciarCatalogo();
+            carrito.clear();
+            const faltantes = anteriores.filter(l => fijarCantidad(l.id_presentacion, l.cantidad)).length;
+            pintarCarrito();
+            pintarResultados();
+            dialogoVenta.close();
+            mostrarMensaje(faltantes
+                ? 'El catálogo cambió. Revisa los productos disponibles y vuelve a confirmar.'
+                : 'Los importes cambiaron. Revisa el nuevo total y vuelve a confirmar.', 'warning');
+            return;
+        }
 
         carrito.clear();
         pintarCarrito();
-        $('dni').value = ''; $('edad').value = ''; $('recibido').value = '';
+        $('dni').value = ''; $('edad').value = ''; $('recibido').value = ''; $('fechaNacimiento').value = '';
         edadManual = false; dniTocado = false; dniAnterior = '';
         ocultarMensaje();
         actualizarVenta();

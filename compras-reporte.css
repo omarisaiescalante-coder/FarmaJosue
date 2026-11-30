@@ -42,16 +42,16 @@
 }
 @media print {
     @page { size: A4 landscape; margin: 12mm; }
-    body.imprimiendo-reporte-compras > :not(.reporte-compras-modal) { display: none !important; }
-    body.imprimiendo-reporte-compras { background: white !important; margin: 0; padding: 0; }
-    body.imprimiendo-reporte-compras .reporte-compras-modal { display: block !important; position: static; width: 100%; max-width: none; height: auto; max-height: none; overflow: visible; border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; color: #182c40; }
-    .imprimiendo-reporte-compras .reporte-compras-controles { display: none; }
-    .imprimiendo-reporte-compras .reporte-ventas-cuerpo { overflow: visible; padding: 0; }
-    .imprimiendo-reporte-compras .reporte-compras-tabla-contenedor { overflow: visible; }
-    .imprimiendo-reporte-compras table { min-width: 0; font-size: 10pt; }
-    .imprimiendo-reporte-compras thead { display: table-header-group; }
-    .imprimiendo-reporte-compras tfoot { display: table-row-group; }
-    .imprimiendo-reporte-compras tr, .imprimiendo-reporte-compras .reporte-compras-total { break-inside: avoid; }
-    .imprimiendo-reporte-compras h3 { break-after: avoid; }
-    .imprimiendo-reporte-compras * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    body:is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) > :not(.reporte-compras-modal) { display: none !important; }
+    body:is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) { background: white !important; margin: 0; padding: 0; }
+    body:is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) .reporte-compras-modal { display: block !important; position: static; width: 100%; max-width: none; height: auto; max-height: none; overflow: visible; border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; color: #182c40; }
+    :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) .reporte-compras-controles { display: none; }
+    :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) .reporte-ventas-cuerpo { overflow: visible; padding: 0; }
+    :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) .reporte-compras-tabla-contenedor { overflow: visible; }
+    :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) table { min-width: 0; font-size: 10pt; }
+    :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) thead { display: table-header-group; }
+    :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) tfoot { display: table-row-group; }
+    :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) tr, :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) .reporte-compras-total { break-inside: avoid; }
+    :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) h3 { break-after: avoid; }
+    :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

@@ -2,7 +2,7 @@
 const config = require('./compras');
 const { randomUUID } = require('node:crypto');
 const { validarEmpaque } = require('./empaques');
-const { limitesFechasLote } = require('./fechas-lote');
+const { limitesFechasLote, fechaValida } = require('./fechas-lote');
 
 async function autorizar(db, sesion) {
     if (!sesion) throw new Error('Iniciá sesión para continuar.');
@@ -50,8 +50,10 @@ async function lotes(db, sesion, id) {
         WHERE l.id_compra = ? ORDER BY l.id_lote`, [id]);
     if (!filas.length) return filas;
     const [ediciones] = await db.execute(`SELECT e.id_edicion, e.id_lote, e.revision, e.razon_edicion,
+        e.id_usuario, CONCAT(u.nombre, ' ', u.apellido) AS autor,
         DATE_FORMAT(e.fecha_edicion, '%Y-%m-%d %H:%i:%s') AS fecha_edicion
         FROM lote_ediciones e JOIN lote l ON l.id_lote = e.id_lote
+        LEFT JOIN usuarios u ON u.id_usuario = e.id_usuario
         WHERE l.id_compra = ? ORDER BY e.revision DESC, e.id_edicion DESC`, [id]);
     return filas.map(lote => ({ ...lote, historial_ediciones: ediciones.filter(e => e.id_lote === lote.id_lote) }));
 }
@@ -167,17 +169,11 @@ async function guardar(db, sesion, datos) {
                         [contenido.cajas, contenido.blisteres, contenido.unidades, registro.insertId]);
                 }
                 for (const presentacion of lote.empaque.precios) {
-                    if (!lote.empaque.tipo) {
-                        await conexion.execute(`INSERT INTO medicamento_presentaciones
-                            (id_medicamento, nombre_presentacion, precio_venta, unidades_stock) VALUES (?, ?, ?, ?)`,
-                        [lote.medicamento, presentacion.nombre, presentacion.precio, presentacion.unidades]);
-                        continue;
-                    }
                     await conexion.execute(`INSERT INTO medicamento_presentaciones
                         (id_medicamento, nombre_presentacion, precio_venta, unidades_stock, id_lote)
                         VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE precio_venta = VALUES(precio_venta),
                         unidades_stock = VALUES(unidades_stock)`,
-                    [lote.medicamento, presentacion.nombre, presentacion.precio, presentacion.unidades, lote.empaque.tipo ? registro.insertId : null]);
+                    [lote.medicamento, presentacion.nombre, presentacion.precio, presentacion.unidades, registro.insertId]);
                 }
             } catch (error) {
                 if (error.code === 'ER_DUP_ENTRY') throw new Error(`El número de lote ${lote.numero} ya está registrado.`);
@@ -286,8 +282,8 @@ async function editarLote(db, sesion, datos) {
             await conn.execute("UPDATE lote SET presentacion_ingreso = 'Paquete', cajas_por_paquete = ?, blisteres_por_paquete = ?, unidades_por_paquete = ? WHERE id_lote = ?",
                 [contenido.cajas, contenido.blisteres, contenido.unidades, id]);
         }
-        await conn.execute(`INSERT INTO lote_ediciones (id_lote, revision, fecha_edicion, razon_edicion)
-            SELECT id_lote, revision, fecha_edicion, razon_edicion FROM lote WHERE id_lote = ?`, [id]);
+        await conn.execute(`INSERT INTO lote_ediciones (id_lote, revision, fecha_edicion, razon_edicion, id_usuario)
+            SELECT id_lote, revision, fecha_edicion, razon_edicion, ? FROM lote WHERE id_lote = ?`, [sesion.id_usuario, id]);
         await conn.execute("UPDATE medicamento_presentaciones SET estado = 'Inactiva' WHERE id_lote = ?", [id]);
         for (const p of empaque.precios) await conn.execute(`INSERT INTO medicamento_presentaciones
             (id_medicamento, id_lote, nombre_presentacion, precio_venta, unidades_stock, estado) VALUES (?, ?, ?, ?, ?, 'Activa')
@@ -318,7 +314,6 @@ async function reporte(db, sesion, rango) {
 }
 function validarRangoReporte(rango) {
     const desde = String(rango?.desde || ''), hasta = String(rango?.hasta || '');
-    const fechaValida = fecha => /^\d{4}-\d{2}-\d{2}$/.test(fecha) && Number.isFinite(Date.parse(fecha + 'T12:00:00Z')) && new Date(fecha + 'T12:00:00Z').toISOString().slice(0, 10) === fecha;
     if (!fechaValida(desde) || !fechaValida(hasta) || desde > hasta) throw new Error('Seleccioná un rango de fechas válido: Desde no puede ser posterior a Hasta.');
     return { desde, hasta };
 }

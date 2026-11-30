@@ -1,6 +1,25 @@
 const { randomBytes } = require('node:crypto');
 const { autorizar } = require('./sesion-servicio');
 const C = require('./calculos-venta');
+const { fechaValida } = require('./fechas-lote');
+
+// En lotes anteriores se conserva el precio del lote cuando quedó registrado.
+const precioAnterior = `CASE
+    WHEN p.nombre_presentacion = l.presentacion_ingreso THEN l.precio_venta
+    WHEN p.nombre_presentacion = l.contenido_caja THEN l.precio_venta_contenido
+    WHEN p.nombre_presentacion IN ('Unidad', 'Pastilla') THEN l.precio_venta_unidad END`;
+const loteAnteriorCompatible = `l.tipo_medicamento IS NULL AND NOT EXISTS (
+    SELECT 1 FROM medicamento_presentaciones vinculada WHERE vinculada.id_lote = l.id_lote
+) AND (
+    (${precioAnterior}) = p.precio_venta OR (
+        (${precioAnterior}) IS NULL AND NOT EXISTS (
+            SELECT 1 FROM medicamento_presentaciones otra
+            WHERE otra.id_medicamento = p.id_medicamento AND otra.nombre_presentacion = p.nombre_presentacion
+                AND otra.id_lote IS NULL AND otra.estado <> 'Inactiva'
+                AND (otra.precio_venta <> p.precio_venta OR otra.unidades_stock <> p.unidades_stock)
+        )
+    )
+)`;
 
 async function cargar(db, usuario) {
     await autorizar(db, usuario, 'ventas');
@@ -9,16 +28,23 @@ async function cargar(db, usuario) {
         DATE_FORMAT(l.fecha_vencimiento, '%Y-%m-%d') AS vence_lote,
         l.tipo_medicamento, l.contenido_caja, l.paquetes_por_caja, l.unidades_por_blister
         FROM medicamento_presentaciones p
-        JOIN lote l ON l.id_lote = COALESCE(p.id_lote, (
-            SELECT n.id_lote FROM lote n
-            WHERE n.id_medicamento = p.id_medicamento AND n.tipo_medicamento IS NULL
-                AND n.estado = 'Disponible' AND n.cantidad_disponible > 0 AND n.fecha_vencimiento >= CURDATE()
-            ORDER BY n.fecha_vencimiento, n.id_lote LIMIT 1
-        ))
+        JOIN lote l ON l.id_medicamento = p.id_medicamento AND
+            (l.id_lote = p.id_lote OR (p.id_lote IS NULL AND ${loteAnteriorCompatible}))
         WHERE l.estado = 'Disponible' AND l.cantidad_disponible > 0 AND l.fecha_vencimiento >= CURDATE()
             AND (p.id_lote IS NULL OR l.cantidad_disponible >= p.unidades_stock)
         ORDER BY l.fecha_vencimiento, l.id_lote, p.id_presentacion`);
-    return { medicamentos, presentaciones: presentaciones.filter(p => p.estado !== 'Inactiva') };
+    const porPresentacion = new Map();
+    for (const p of presentaciones) {
+        if (p.estado === 'Inactiva') continue;
+        const existente = porPresentacion.get(p.id_presentacion);
+        if (existente) {
+            existente.cantidad_disponible += Number(p.cantidad_disponible);
+            existente.lotes_compatibles++;
+        } else {
+            porPresentacion.set(p.id_presentacion, { ...p, cantidad_disponible: Number(p.cantidad_disponible), lotes_compatibles: 1 });
+        }
+    }
+    return { medicamentos, presentaciones: [...porPresentacion.values()].filter(p => p.cantidad_disponible >= p.unidades_stock) };
 }
 async function listar(db, usuario) {
     await autorizar(db, usuario, 'ventas');
@@ -54,13 +80,19 @@ async function guardar(db, usuario, datos) {
     const dni = String(datos.dni || '').trim() || null;
     if (dni && dni.length > 20) throw new Error('El DNI admite hasta 20 caracteres.');
     if (dni && !C.dniValido(dni)) throw new Error('Ingresa un DNI válido (0000-0000-00000).');
-    const edad = datos.edad == null || datos.edad === '' ? C.edadDesdeDni(dni) : Number(datos.edad);
+    const edadDni = C.edadDesdeDni(dni);
+    let edad = datos.edad == null || datos.edad === '' ? edadDni : Number(datos.edad);
     if (edad !== null && (!Number.isInteger(edad) || edad < 0 || edad > 120)) throw new Error('La edad del cliente no es válida.');
+    if (edadDni !== null && edad !== edadDni && edad !== edadDni - 1) throw new Error('La edad ingresada no coincide con el año de nacimiento del DNI.');
+    if (C.edadLimite(dni)) {
+        edad = C.edadDesdeFechaNacimiento(dni, String(datos.fecha_nacimiento || ''));
+        if (edad === null) throw new Error('Ingresa la fecha de nacimiento para verificar el descuento por edad.');
+    }
     if (!['Efectivo', 'Tarjeta', 'Transferencia'].includes(datos.metodo_pago)) throw new Error('Método de pago inválido.');
     const items = datos.items.map(it => {
         const id = Number(it?.id_presentacion), cantidad = Number(it?.cantidad);
         if (!Number.isSafeInteger(id) || id < 1 || !Number.isSafeInteger(cantidad) || cantidad < 1 || cantidad > 2147483647) throw new Error('Presentación o cantidad inválida.');
-        return { id, cantidad };
+        return { id, cantidad, precioConfirmado: it.precio_centavos };
     }).sort((a,b) => a.id-b.id);
     const conn = await db.getConnection();
     try {
@@ -82,10 +114,17 @@ async function guardar(db, usuario, datos) {
             totalCentavos += subtotal;
             if (!Number.isSafeInteger(totalCentavos) || totalCentavos > 9999999999) throw new Error('El total excede el máximo permitido.');
             requiereReceta ||= p.restriccion === 'Con Receta Medica';
-            lineas.push({ ...p, cantidad: it.cantidad, unidades, subtotal, precioCentavos: centavos });
+            lineas.push({ ...p, cantidad: it.cantidad, unidades, subtotal, precioCentavos: centavos, precioConfirmado: it.precioConfirmado });
         }
         const calculo = C.calcularVenta(lineas.map(l => ({ precio: l.precioCentavos, cantidad: l.cantidad, aplicaIsv: Number(l.aplica_isv) === 1 })), edad);
         if (calculo.total > 9999999999) throw new Error('El total excede el máximo permitido.');
+        if (datos.confirmacion && (
+            lineas.some(l => l.precioConfirmado !== l.precioCentavos) ||
+            ['subtotal', 'descuento', 'isv', 'total'].some(campo => datos.confirmacion[campo] !== calculo[campo])
+        )) {
+            await conn.rollback();
+            return { requiereConfirmacion: true };
+        }
         let recibido = null, cambio = 0;
         if (datos.metodo_pago === 'Efectivo') {
             if (datos.monto_recibido == null || datos.monto_recibido === '' || !Number.isFinite(Number(datos.monto_recibido)) || Number(datos.monto_recibido) < 0) throw new Error('Ingresa el dinero recibido del cliente.');
@@ -96,6 +135,7 @@ async function guardar(db, usuario, datos) {
             cambio = pago.cambio;
         }
         if (requiereReceta && !dni) throw new Error('El DNI es obligatorio para medicamentos con receta médica.');
+        if (requiereReceta && datos.receta_presentada !== true) throw new Error('Confirma que el cliente presentó la receta médica.');
         let idCliente;
         if (dni) {
             const [r] = await conn.execute('INSERT INTO clientes (dni) VALUES (?) ON DUPLICATE KEY UPDATE id_cliente = LAST_INSERT_ID(id_cliente)', [dni]);
@@ -105,20 +145,21 @@ async function guardar(db, usuario, datos) {
             idCliente = r.insertId;
         }
         const dinero = centavos => (centavos / 100).toFixed(2);
-        const [v] = await conn.execute(`INSERT INTO ventas (numero_factura, id_usuario, id_cliente, subtotal, descuento, impuesto, total, metodo_pago, requiere_receta, monto_recibido, cambio)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [randomBytes(12).toString('hex'), usuario.id_usuario, idCliente,
+        const [v] = await conn.execute(`INSERT INTO ventas (numero_factura, id_usuario, id_cliente, subtotal, descuento, impuesto, total, metodo_pago, requiere_receta, monto_recibido, cambio, receta_presentada)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [randomBytes(12).toString('hex'), usuario.id_usuario, idCliente,
             dinero(calculo.subtotal), dinero(calculo.descuento), dinero(calculo.isv), dinero(calculo.total), datos.metodo_pago,
-            requiereReceta ? 1 : 0, recibido === null ? null : dinero(recibido), dinero(cambio)]);
+            requiereReceta ? 1 : 0, recibido === null ? null : dinero(recibido), dinero(cambio), requiereReceta ? 1 : null]);
         const numeroFactura = 'FAC-' + String(v.insertId).padStart(6, '0');
         await conn.execute('UPDATE ventas SET numero_factura = ? WHERE id_venta = ?', [numeroFactura, v.insertId]);
         for (const l of lineas) {
-            const [detalle] = await conn.execute(`INSERT INTO detalles_venta (id_venta, id_medicamento, id_presentacion, presentacion, cantidad, precio_unitario, subtotal)
-                VALUES (?, ?, ?, ?, ?, ?, ?)`, [v.insertId, l.id_medicamento, l.id_presentacion, l.nombre_presentacion, l.cantidad, l.precio_venta, (l.subtotal / 100).toFixed(2)]);
+            const [detalle] = await conn.execute(`INSERT INTO detalles_venta (id_venta, id_medicamento, id_presentacion, presentacion, cantidad, precio_unitario, subtotal, nombre_medicamento)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [v.insertId, l.id_medicamento, l.id_presentacion, l.nombre_presentacion, l.cantidad, l.precio_venta, (l.subtotal / 100).toFixed(2), l.nombre]);
             let falta = l.unidades;
-            const [lotes] = await conn.execute(`SELECT id_lote, cantidad_disponible FROM lote WHERE id_medicamento = ?
-                AND estado = 'Disponible' AND cantidad_disponible > 0 AND fecha_vencimiento >= CURDATE()
-                AND (? IS NULL OR id_lote = ?) AND (? IS NOT NULL OR tipo_medicamento IS NULL)
-                ORDER BY fecha_vencimiento, id_lote FOR UPDATE`, [l.id_medicamento, l.id_lote || null, l.id_lote || null, l.id_lote || null]);
+            const [lotes] = await conn.execute(`SELECT l.id_lote, l.cantidad_disponible FROM lote l
+                JOIN medicamento_presentaciones p ON p.id_presentacion = ? AND p.id_medicamento = l.id_medicamento
+                WHERE l.estado = 'Disponible' AND l.cantidad_disponible > 0 AND l.fecha_vencimiento >= CURDATE()
+                AND (l.id_lote = p.id_lote OR (p.id_lote IS NULL AND ${loteAnteriorCompatible}))
+                ORDER BY l.fecha_vencimiento, l.id_lote FOR UPDATE`, [l.id_presentacion]);
             for (const lote of lotes) {
                 if (!falta) break;
                 const toma = Math.min(falta, lote.cantidad_disponible), quedan = lote.cantidad_disponible - toma;
@@ -137,9 +178,8 @@ async function guardar(db, usuario, datos) {
 }
 async function reporte(db, usuario, datos) {
     await autorizar(db, usuario, 'ventas');
-    const fecha = /^\d{4}-\d{2}-\d{2}$/;
     const desde = String(datos?.desde || ''), hasta = String(datos?.hasta || '');
-    if (!fecha.test(desde) || !fecha.test(hasta) || Number.isNaN(Date.parse(desde)) || Number.isNaN(Date.parse(hasta))) throw new Error('Selecciona un rango de fechas válido.');
+    if (!fechaValida(desde) || !fechaValida(hasta)) throw new Error('Selecciona un rango de fechas válido.');
     if (desde > hasta) throw new Error('La fecha inicial no puede ser posterior a la final.');
     const siguiente = new Date(hasta + 'T00:00:00Z');
     siguiente.setUTCDate(siguiente.getUTCDate() + 1);
@@ -164,7 +204,7 @@ async function factura(db, usuario, id) {
         c.dni AS dni_cliente, CONCAT(u.nombre, ' ', u.apellido) AS vendedor FROM ventas v
         LEFT JOIN clientes c USING (id_cliente) JOIN usuarios u USING (id_usuario) WHERE v.id_venta = ?`, [id]);
     if (!venta) throw new Error('Venta no encontrada.');
-    const [detalle] = await db.execute(`SELECT d.id_detalle_venta, m.nombre, d.presentacion AS nombre_presentacion, d.cantidad, d.precio_unitario, d.subtotal
+    const [detalle] = await db.execute(`SELECT d.id_detalle_venta, COALESCE(d.nombre_medicamento, m.nombre) AS nombre, d.presentacion AS nombre_presentacion, d.cantidad, d.precio_unitario, d.subtotal
         FROM detalles_venta d JOIN medicamentos m USING (id_medicamento) WHERE d.id_venta = ? ORDER BY d.id_detalle_venta`, [id]);
     const [lotes] = await db.execute(`SELECT a.id_detalle_venta, l.numero_lote,
         DATE_FORMAT(l.fecha_vencimiento, '%Y-%m-%d') AS vence_lote, a.cantidad_unidades

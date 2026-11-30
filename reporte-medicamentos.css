@@ -1,0 +1,34 @@
+.resumen-vencimientos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#reporte-vencimientos table { min-width: 36rem; }
+.sit-vencido { color: #9d2121; font-weight: 700; }
+.sit-por-vencer { color: #73520a; font-weight: 700; }
+
+#filtros-vencimientos :is(input, select) {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #b8cbe0;
+    border-radius: .55rem;
+    padding: .45rem .65rem;
+    background: #fff;
+    color: #203b56;
+}
+
+#reporte-vencimientos :is(#consultar-vencimientos, #imprimir-vencimientos, #pdf-vencimientos) {
+    border: 1px solid #315d8e;
+    border-radius: .55rem;
+    background: #fff;
+    color: #203b56;
+    padding: .5rem 1rem;
+}
+
+#reporte-vencimientos #pdf-vencimientos {
+    background: #f8d779;
+    border-color: #d9b856;
+}
+
+#reporte-vencimientos button:disabled { opacity: .55; }
+
+@media print {
+    #reporte-vencimientos table { min-width: 0; }
+}

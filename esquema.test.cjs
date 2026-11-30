@@ -48,13 +48,14 @@ async function probar() {
         const meds = require('./medicamentos-servicio');
         const presentacion = precios.find(p => p.nombre_presentacion === 'Unidad');
         const caja = precios.find(p => p.nombre_presentacion === 'Caja');
-        const vender = items => ventas.guardar(temporal, sesion, { dni: 'PRUEBA-DNI', metodo_pago: 'Efectivo', items });
+        const dni = '0801-2000-12345';
+        const vender = items => ventas.guardar(temporal, sesion, { dni, metodo_pago: 'Efectivo', monto_recibido: 100, receta_presentada: true, items });
         await assert.rejects(vender([{ id_presentacion: caja.id_presentacion, cantidad: 2 }, { id_presentacion: presentacion.id_presentacion, cantidad: 1 }]), /Stock insuficiente/);
         const altaVenta = await vender([{ id_presentacion: presentacion.id_presentacion, cantidad: 5 }]);
         const factura = await ventas.factura(temporal, sesion, altaVenta.id_venta);
         assert.equal(factura.venta.numero_factura, altaVenta.numero_factura);
-        assert.equal(Number(factura.venta.total), 20);
-        assert.equal(factura.venta.dni_cliente, 'PRUEBA-DNI');
+        assert.equal(Number(factura.venta.total), 23);
+        assert.equal(factura.venta.dni_cliente, dni);
         assert.equal(factura.detalle[0].cantidad, 5);
         assert.equal(factura.detalle[0].nombre_presentacion, 'Unidad');
         const [[stock]] = await temporal.query('SELECT stock_total FROM medicamentos WHERE id_medicamento = ?', [nuevo.id_medicamento]);
@@ -62,9 +63,11 @@ async function probar() {
         const [[asignacion]] = await temporal.query('SELECT SUM(cantidad_unidades) AS unidades FROM detalle_venta_lotes');
         assert.equal(Number(asignacion.unidades), 5);
         await meds.actualizar(temporal, sesion, { id: nuevo.id_medicamento, nombre: 'Prueba editada', categoria: 'Prueba', restriccion: 'Con Receta Medica' });
-        assert((await meds.listar(temporal, sesion)).some(m => m.nombre === 'Prueba editada' && m.precios.includes('Unidad')));
+        assert((await meds.listar(temporal, sesion)).some(m => m.nombre === 'Prueba editada' && m.presentaciones.some(p => p.nombre === 'Unidad')));
+        assert.equal((await ventas.factura(temporal, sesion, altaVenta.id_venta)).detalle[0].nombre, nuevo.nombre);
         assert.equal((await meds.lotes(temporal, sesion, nuevo.id_medicamento))[0].cantidad_disponible, 55);
-        await assert.rejects(ventas.guardar(temporal, sesion, { metodo_pago: 'Efectivo', items: [{ id_presentacion: presentacion.id_presentacion, cantidad: 1 }] }), /DNI/);
+        await assert.rejects(ventas.guardar(temporal, sesion, { metodo_pago: 'Efectivo', monto_recibido: 100, items: [{ id_presentacion: presentacion.id_presentacion, cantidad: 1 }] }), /DNI/);
+        await assert.rejects(ventas.guardar(temporal, sesion, { dni, metodo_pago: 'Tarjeta', items: [{ id_presentacion: presentacion.id_presentacion, cantidad: 1 }] }), /presentó la receta/);
         await temporal.query("UPDATE lote SET fecha_vencimiento = '2000-01-01' WHERE id_medicamento = ?", [nuevo.id_medicamento]);
         await assert.rejects(vender([{ id_presentacion: presentacion.id_presentacion, cantidad: 1 }]), /lotes vigentes/);
         assert.equal((await ventas.listar(temporal, sesion)).length, 1);
@@ -88,10 +91,25 @@ async function probar() {
         assert.equal(Number(heredados.precio_venta), 0);
         assert.equal(heredados.forma_venta, 'Unidad');
         const historica = await ventas.factura(temporal, sesion, altaVenta.id_venta);
-        assert.equal(Number(historica.venta.total), 20);
+        assert.equal(Number(historica.venta.total), 23);
         assert.equal(historica.venta.dni_cliente, null);
+        const anterior = await servicio.registrarMedicamento(temporal, sesion, {
+            nombre: 'Presentación histórica', laboratorio: 'Laboratorio prueba', restriccion: 'Sin Receta Medica',
+        });
+        await temporal.execute("UPDATE medicamentos SET stock_total = 2, estado = 'Disponible' WHERE id_medicamento = ?", [anterior.id_medicamento]);
+        for (const [lote, fecha, precio] of [['PRUEBA-ANTERIOR-1', '2090-01-01', 10], ['PRUEBA-ANTERIOR-2', '2091-01-01', 30]]) {
+            await temporal.execute(`INSERT INTO lote (id_medicamento, numero_lote, cantidad_inicial, cantidad_disponible, fecha_vencimiento, presentacion_ingreso, precio_venta)
+                VALUES (?, ?, 1, 1, ?, 'Frasco', ?)`, [anterior.id_medicamento, lote, fecha, precio]);
+            await temporal.execute("INSERT INTO medicamento_presentaciones (id_medicamento, nombre_presentacion, precio_venta) VALUES (?, 'Frasco', ?)", [anterior.id_medicamento, precio]);
+        }
+        const catalogo = await ventas.cargar(temporal, sesion);
+        const precioMayor = catalogo.presentaciones.find(p => p.id_medicamento === anterior.id_medicamento && Number(p.precio_venta) === 30);
+        const ventaAnterior = await ventas.guardar(temporal, sesion, {
+            metodo_pago: 'Tarjeta', items: [{ id_presentacion: precioMayor.id_presentacion, cantidad: 1 }],
+        });
+        assert.equal((await ventas.factura(temporal, sesion, ventaAnterior.id_venta)).detalle[0].lotes[0].numero_lote, 'PRUEBA-ANTERIOR-2');
         console.log('Ventas verificadas: factura, stock, lotes, receta, rollback y migración repetible con conservación de ventas.');
-        console.log('SQL y servicio verificados en MySQL aislado: diez tablas, alta de medicamento, compra, precios, stock y consulta de lotes.');
+        console.log('SQL y servicio verificados en MySQL aislado: once tablas, alta de medicamento, compra, precios, stock y consulta de lotes.');
     } finally {
         if (temporal) await temporal.end();
         if (creada && /^farma_prueba_esquema_\d+$/.test(nombre)) await admin.query(`DROP DATABASE ${admin.escapeId(nombre)}`);

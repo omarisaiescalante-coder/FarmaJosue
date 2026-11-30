@@ -139,8 +139,10 @@ CREATE TABLE lote_ediciones (
   revision INT NOT NULL,
   fecha_edicion DATETIME NOT NULL,
   razon_edicion VARCHAR(500) NOT NULL,
+  id_usuario INT NULL,
   UNIQUE KEY lote_revision (id_lote, revision),
-  FOREIGN KEY (id_lote) REFERENCES lote (id_lote)
+  FOREIGN KEY (id_lote) REFERENCES lote (id_lote),
+  FOREIGN KEY (id_usuario) REFERENCES usuarios (id_usuario)
 ) ENGINE=InnoDB;
 
 -- VENTAS
@@ -159,6 +161,7 @@ CREATE TABLE ventas (
   cambio DECIMAL(10, 2) DEFAULT 0,
   estado ENUM('Completada', 'Anulada') DEFAULT 'Completada',
   requiere_receta BOOLEAN NOT NULL DEFAULT 0,
+  receta_presentada BOOLEAN NULL,
   FOREIGN KEY (id_usuario) REFERENCES usuarios (id_usuario),
   FOREIGN KEY (id_cliente) REFERENCES clientes (id_cliente)
 ) ENGINE=InnoDB;
@@ -170,6 +173,7 @@ CREATE TABLE detalles_venta (
   id_medicamento INT NOT NULL,
   id_presentacion INT NULL,
   presentacion VARCHAR(150) NOT NULL,
+  nombre_medicamento VARCHAR(150) NULL,
   cantidad INT NOT NULL,
   precio_unitario DECIMAL(10, 2) NOT NULL,
   descuento DECIMAL(10, 2) DEFAULT 0,

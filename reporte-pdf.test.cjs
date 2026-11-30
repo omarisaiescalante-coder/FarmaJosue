@@ -33,3 +33,19 @@ test('Un error de escritura restaura el formato de pantalla y se informa al clie
     await assert.rejects(guardarReportePDF(deps, datos), /Sin permiso/);
     assert.match(deps.llamadas.at(-1), /classList.remove/);
 });
+test('Vencimientos exporta el resultado generado para el período solicitado', async () => {
+    const deps = dependencias();
+    const resultado = await guardarReportePDF(deps, { ...datos, tipo: 'vencimientos' });
+    assert.equal(resultado.cancelado, false);
+    assert.match(deps.llamadas[0], /#reporte-vencimientos\[open\] #rep-resultado:not\(\[hidden\]\)\[data-desde="2026-11-01"\]\[data-hasta="2026-11-04"\]/);
+    assert(deps.llamadas.some(l => l.defaultPath?.endsWith('Reporte-vencimientos-2026-11-01-2026-11-04.pdf')));
+    assert.match(deps.llamadas.at(-1), /classList.remove\('imprimiendo-reporte-vencimientos'\)/);
+});
+
+test('Vencimientos impide exportar si el resultado desaparece al elegir el destino', async () => {
+    const deps = dependencias();
+    let consultas = 0;
+    deps.sender.executeJavaScript = async () => ++consultas === 1;
+    await assert.rejects(guardarReportePDF(deps, { ...datos, tipo: 'vencimientos' }), /reporte se cerró/);
+    assert(!deps.llamadas.some(l => l.archivo));
+});

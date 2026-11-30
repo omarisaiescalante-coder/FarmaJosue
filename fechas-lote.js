@@ -12,6 +12,12 @@
         return { hoy: fechaLocal(hoy), fabricacionMin: sumarMeses(hoy, -2), vencimientoMin: sumarMeses(hoy, 12) };
     }
 
-    if (typeof module !== 'undefined') module.exports = { limitesFechasLote };
+    function fechaValida(valor) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+        const fecha = new Date(valor + 'T12:00:00Z');
+        return Number.isFinite(fecha.getTime()) && fecha.toISOString().slice(0, 10) === valor;
+    }
+
+    if (typeof module !== 'undefined') module.exports = { limitesFechasLote, fechaValida };
     else root.limitesFechasLote = limitesFechasLote;
 })(typeof window !== 'undefined' ? window : globalThis);
