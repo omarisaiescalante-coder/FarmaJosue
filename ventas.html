@@ -11,11 +11,16 @@
     <script src="navegacion.js" defer></script>
 </head>
 <body data-module="ventas" class="bg-light">
-    <nav class="navbar navbar-dark bg-success px-4 py-3 shadow">
-        <a href="index.html" class="navbar-brand" aria-label="Farmacia Josué: ir al menú principal" title="Ir al menú principal"><img class="logo-marca" src="assets/logo-farmajosue.png" alt=""> Farmacia Josué</a>
-        <span id="sessionUser" class="text-white"></span>
-        <button id="logoutButton" class="btn btn-outline-light" type="button">Cerrar sesión</button>
-    </nav>
+    <header class="cabecera">
+        <a href="index.html" class="nombre" aria-label="Farmacia Josué: ir al menú principal" title="Ir al menú principal"><img class="logo-marca" src="assets/logo-farmajosue.png" alt=""> Farmacia Josué</a>
+        <div class="sesion">
+            <span>
+                <span id="sessionUser"></span>
+                <small id="sessionRole"></small>
+            </span>
+            <button id="logoutButton" type="button">Cerrar sesión</button>
+        </div>
+    </header>
 
     <main class="container-fluid p-4">
         
@@ -194,7 +199,7 @@
             <footer class="venta-dialogo-acciones">
                 <button id="noImprimirRecibo" type="button" class="btn btn-outline-secondary" aria-label="No imprimir y cerrar">No</button>
                 <button id="verFacturaVenta" type="button" class="btn btn-outline-primary" aria-controls="vistaFacturaVenta" aria-expanded="false">Ver factura</button>
-                <a id="imprimirRecibo" class="btn btn-success" href="facturas.html">Imprimir recibo</a>
+                <button id="imprimirRecibo" type="button" class="btn btn-success">Imprimir factura</button>
             </footer>
         </div>
     </dialog>

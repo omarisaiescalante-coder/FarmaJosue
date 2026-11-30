@@ -418,32 +418,66 @@ $('guardarButton').addEventListener('click', () => {
 
 $('corregirVenta').addEventListener('click', () => dialogoVenta.close());
 $('noImprimirRecibo').addEventListener('click', () => dialogoVenta.close());
+// Carga la factura de la venta dentro del diálogo (sin salir de la pantalla de ventas).
+async function cargarFacturaVista(id) {
+    const documento = $('documentoVistaFactura');
+    if (!documento.hidden) return true;
+    const vista = $('vistaFacturaVenta');
+    const estado = $('estadoVistaFactura');
+    vista.setAttribute('aria-busy', 'true');
+    estado.textContent = 'Cargando factura…';
+    try {
+        const r = await window.farmacia.obtenerFactura(Number(id));
+        if ($('verFacturaVenta').dataset.venta !== id) return false;
+        if (r.error) throw new Error(r.error);
+        documento.innerHTML = window.renderizarFactura(r.datos, Number(id));
+        documento.hidden = false;
+        estado.textContent = '';
+        return true;
+    } catch (error) {
+        if ($('verFacturaVenta').dataset.venta === id) estado.textContent = error.message || 'No se pudo cargar la factura.';
+        return false;
+    } finally {
+        if ($('verFacturaVenta').dataset.venta === id) vista.removeAttribute('aria-busy');
+    }
+}
+
 $('verFacturaVenta').addEventListener('click', async (e) => {
     const boton = e.currentTarget;
     const vista = $('vistaFacturaVenta');
-    const documento = $('documentoVistaFactura');
-    const estado = $('estadoVistaFactura');
     const id = boton.dataset.venta;
     if (!id) return;
 
     vista.hidden = !vista.hidden;
     boton.setAttribute('aria-expanded', String(!vista.hidden));
     boton.textContent = vista.hidden ? 'Ver factura' : 'Ocultar factura';
-    if (vista.hidden || !documento.hidden || vista.hasAttribute('aria-busy')) return;
+    if (vista.hidden || vista.hasAttribute('aria-busy')) return;
+    await cargarFacturaVista(id);
+});
 
-    vista.setAttribute('aria-busy', 'true');
-    estado.textContent = 'Cargando factura…';
+// Imprime la factura sin cambiar de pantalla: el estilo de impresión muestra solo el documento.
+$('imprimirRecibo').addEventListener('click', async (e) => {
+    const boton = e.currentTarget;
+    const id = boton.dataset.venta;
+    if (!id || boton.disabled) return;
+    const vista = $('vistaFacturaVenta');
+    const vistaOculta = vista.hidden;
+    boton.disabled = true;
     try {
-        const r = await window.farmacia.obtenerFactura(Number(id));
-        if (boton.dataset.venta !== id) return;
-        if (r.error) throw new Error(r.error);
-        documento.innerHTML = window.renderizarFactura(r.datos, Number(id));
-        documento.hidden = false;
-        estado.textContent = '';
-    } catch (error) {
-        if (boton.dataset.venta === id) estado.textContent = error.message || 'No se pudo cargar la factura.';
+        vista.hidden = false;
+        if (!(await cargarFacturaVista(id))) {
+            vista.hidden = vistaOculta;
+            mostrarMensaje($('estadoVistaFactura').textContent || 'No se pudo cargar la factura.');
+            return;
+        }
+        dialogoVenta.dataset.imprimiendo = 'true';
+        window.addEventListener('afterprint', () => {
+            delete dialogoVenta.dataset.imprimiendo;
+            vista.hidden = vistaOculta;
+        }, { once: true });
+        window.print();
     } finally {
-        if (boton.dataset.venta === id) vista.removeAttribute('aria-busy');
+        boton.disabled = false;
     }
 });
 
@@ -511,7 +545,7 @@ $('continuarVenta').addEventListener('click', async () => {
         $('cambioVentaExitosa').textContent = efectivo ? 'Cambio: ' + lempiras(Math.round(Number(r.datos.cambio) * 100)) : '';
         $('cambioVentaExitosa').hidden = !efectivo;
         $('verFacturaVenta').dataset.venta = r.datos.id_venta;
-        $('imprimirRecibo').href = 'facturas.html?' + new URLSearchParams({ id: r.datos.id_venta, imprimir: '1' });
+        $('imprimirRecibo').dataset.venta = r.datos.id_venta;
         $('confirmacionVenta').hidden = true;
         $('resultadoVenta').hidden = false;
         $('verFacturaVenta').focus();
@@ -688,6 +722,7 @@ $('logoutButton').addEventListener('click', async () => {
         if (!s.usuario || !['Administrador', 'Cajero'].includes(s.usuario.rol)) { window.location.href = 'index.html'; return; }
         const nombre = s.usuario.nombre + ' ' + s.usuario.apellido;
         $('sessionUser').textContent = nombre;
+        $('sessionRole').textContent = s.usuario.rol;   // Administrador o Cajero
         $('vendedor').value = nombre;   // campo de solo lectura
         pintarCarrito();
         actualizarVenta();
