@@ -48,6 +48,22 @@
         return hoy.getFullYear() - Number(String(dni).slice(5, 9));
     }
 
+    function edadLimite(dni, hoy = new Date()) {
+        const edad = edadDesdeDni(dni, hoy);
+        return edad === EDAD_TERCERA || edad === EDAD_CUARTA;
+    }
+
+    function edadDesdeFechaNacimiento(dni, fecha, hoy = new Date()) {
+        const edad = edadDesdeDni(dni, hoy);
+        if (edad === null || !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha.slice(0, 4) !== dni.slice(5, 9)) return null;
+        const nacimiento = new Date(fecha + 'T12:00:00Z');
+        if (!Number.isFinite(nacimiento.getTime()) || nacimiento.toISOString().slice(0, 10) !== fecha) return null;
+        const mes = nacimiento.getUTCMonth();
+        const dia = nacimiento.getUTCDate();
+        const faltaCumplir = hoy.getMonth() < mes || (hoy.getMonth() === mes && hoy.getDate() < dia);
+        return edad - Number(faltaCumplir);
+    }
+
     // Descuentos por edad (no se acumulan): tercera edad desde los 60 años (25 %) y cuarta edad desde los 80 (30 %)
     function porcentajeDescuento(edad) {
         if (
@@ -158,6 +174,8 @@
         formatearDni,
         dniValido,
         edadDesdeDni,
+        edadLimite,
+        edadDesdeFechaNacimiento,
         porcentajeDescuento,
         nombreDescuento,
         calcularVenta,

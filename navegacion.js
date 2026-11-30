@@ -64,6 +64,12 @@
     if (cabecera) {
         cabecera.classList.add('modulo-cabecera');
         cabecera.prepend(alternar);
+        const alinearMenu = () => {
+            const altura = cabecera.getBoundingClientRect().height;
+            if (altura > 0) estructura.style.setProperty('--altura-cabecera-modulo', `${altura}px`);
+        };
+        alinearMenu();
+        new ResizeObserver(alinearMenu).observe(cabecera);
     } else {
         estructura.append(alternar);
     }

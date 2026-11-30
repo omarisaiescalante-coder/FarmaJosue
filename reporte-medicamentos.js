@@ -1,73 +1,138 @@
-const $ = id => document.getElementById(id);
-const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const mensaje = texto => { $('rep-mensaje').textContent = texto; };
-const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
-const iso = f => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
+(() => {
+    const porId = id => document.getElementById(id);
+    const abrir = porId('abrir-reporte');
+    const modal = porId('reporte-vencimientos');
+    const cerrar = porId('cerrar-vencimientos');
+    const filtros = porId('filtros-vencimientos');
+    const periodo = porId('periodo-vencimientos');
+    const desde = porId('desde-vencimientos');
+    const hasta = porId('hasta-vencimientos');
+    const consultar = porId('consultar-vencimientos');
+    const imprimir = porId('imprimir-vencimientos');
+    const pdf = porId('pdf-vencimientos');
+    const resultado = porId('rep-resultado');
+    const estado = porId('rep-mensaje');
+    const claseImpresion = 'imprimiendo-reporte-vencimientos';
+    const iso = fecha => `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`;
+    let version = 0;
+    let exportando = false;
 
-// Consulta los lotes y dibuja el reporte. Devuelve true si salió bien.
-async function generar() {
-    mensaje('');
-    const boton = $('generar');
-    boton.disabled = true;
-    try {
-        const r = await window.reportesMedicamentos.reporteVencimientos({ desde: $('desde').value, hasta: $('hasta').value });
-        if (r.error) throw new Error(r.error);
-        const { desde, hasta, filas } = r.datos;
-        $('rep-desde').textContent = desde;
-        $('rep-hasta').textContent = hasta;
-        $('rep-cuerpo').innerHTML = filas.map(f => `<tr>
-            <td>${escapar(f.codigo)}</td>
-            <td>${escapar(f.medicamento)}</td>
-            <td>${escapar(f.lote)}</td>
-            <td>${Number(f.cantidad)}</td>
-            <td>${escapar(f.vencimiento)}</td>
-            <td><span class="sit ${f.situacion === 'Vencido' ? 'sit-vencido' : 'sit-porvencer'}">${escapar(f.situacion)}</span></td>
-        </tr>`).join('') || '<tr><td colspan="6">No se encontraron lotes en este periodo.</td></tr>';
-        const vencidos = filas.filter(f => f.situacion === 'Vencido').length;
-        $('rep-resumen').textContent = filas.length
-            ? `${plural(filas.length, 'lote', 'lotes')}: ${plural(vencidos, 'vencido', 'vencidos')} y ${filas.length - vencidos} por vencer.`
-            : '';
-        $('rep-periodo').hidden = false;
-        $('rep-resultado').hidden = false;
-        return true;
-    } catch (error) {
-        mensaje(error.message);
-        return false;
-    } finally { boton.disabled = false; }
-}
+    function actualizarControles() {
+        consultar.disabled = exportando || resultado.hasAttribute('aria-busy');
+        imprimir.disabled = pdf.disabled = exportando || resultado.hidden;
+        cerrar.disabled = exportando;
+        periodo.disabled = desde.disabled = hasta.disabled = exportando;
+    }
 
-// Genera el archivo PDF del reporte y deja elegir dónde guardarlo.
-async function generarPdf() {
-    const boton = $('pdf');
-    boton.disabled = true;
-    try {
-        if (!(await generar())) return;
-        const r = await window.reportesMedicamentos.reportePdf();
-        if (r.error) throw new Error(r.error);
-        if (!r.datos.cancelado) mensaje('PDF guardado en: ' + r.datos.ruta);
-    } catch (error) { mensaje(error.message); }
-    finally { boton.disabled = false; }
-}
+    function invalidarReporte(mensaje = '') {
+        version++;
+        resultado.hidden = true;
+        resultado.removeAttribute('aria-busy');
+        hasta.setCustomValidity('');
+        estado.textContent = mensaje;
+        actualizarControles();
+    }
 
-$('generar').addEventListener('click', generar);
-$('pdf').addEventListener('click', generarPdf);
-$('volver').addEventListener('click', () => { window.location.href = 'medicamentos.html'; });
-$('salir').addEventListener('click', async () => {
-    try { await window.farmacia.cerrarSesion(); window.location.href = 'index.html'; }
-    catch (error) { mensaje(error.message); }
-});
+    function aplicarPeriodo() {
+        const hoy = new Date();
+        if (periodo.value === 'hoy') desde.value = hasta.value = iso(hoy);
+        if (periodo.value === 'semana') {
+            desde.value = iso(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 6));
+            hasta.value = iso(hoy);
+        }
+        if (periodo.value === 'mes') {
+            desde.value = iso(new Date(hoy.getFullYear(), hoy.getMonth(), 1));
+            hasta.value = iso(new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0));
+        }
+    }
 
-// Por defecto: del primer al último día del mes actual.
-const hoy = new Date();
-$('desde').value = iso(new Date(hoy.getFullYear(), hoy.getMonth(), 1));
-$('hasta').value = iso(new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0));
+    abrir.addEventListener('click', () => {
+        aplicarPeriodo();
+        invalidarReporte();
+        modal.showModal();
+    });
+    cerrar.addEventListener('click', () => modal.close());
+    modal.addEventListener('cancel', evento => { if (exportando) evento.preventDefault(); });
+    modal.addEventListener('close', () => { invalidarReporte(); abrir.focus(); });
+    periodo.addEventListener('change', () => {
+        aplicarPeriodo();
+        invalidarReporte();
+    });
+    for (const campo of [desde, hasta]) campo.addEventListener('input', () => {
+        periodo.value = 'personalizado';
+        invalidarReporte();
+    });
 
-(async () => {
-    try {
-        if (!window.farmacia || !window.reportesMedicamentos) throw new Error('Abre la aplicación con npm start.');
-        const s = await window.farmacia.obtenerSesion();
-        if (s.error) throw new Error(s.error);
-        if (!s.usuario) { window.location.replace('index.html'); return; }
-        await generar();
-    } catch (error) { mensaje(error.message); }
+    filtros.addEventListener('submit', async evento => {
+        evento.preventDefault();
+        if (consultar.disabled) return;
+        if (desde.value > hasta.value) {
+            hasta.setCustomValidity('La fecha final debe ser igual o posterior a la inicial.');
+            hasta.reportValidity();
+            return;
+        }
+        invalidarReporte('Consultando vencimientos…');
+        const solicitud = version;
+        resultado.setAttribute('aria-busy', 'true');
+        actualizarControles();
+        try {
+            const respuesta = await window.reportesMedicamentos.reporteVencimientos({ desde: desde.value, hasta: hasta.value });
+            if (solicitud !== version || !modal.open) return;
+            if (respuesta.error) throw new Error(respuesta.error);
+            const reporte = respuesta.datos;
+            const vencidos = reporte.filas.filter(fila => fila.situacion === 'Vencido').length;
+            porId('rep-desde').textContent = resultado.dataset.desde = reporte.desde;
+            porId('rep-hasta').textContent = resultado.dataset.hasta = reporte.hasta;
+            porId('rep-total').textContent = reporte.filas.length;
+            porId('rep-vencidos').textContent = vencidos;
+            porId('rep-por-vencer').textContent = reporte.filas.length - vencidos;
+            const cuerpo = porId('rep-cuerpo');
+            cuerpo.replaceChildren();
+            for (const lote of reporte.filas) {
+                const fila = cuerpo.insertRow();
+                for (const valor of [lote.codigo, lote.medicamento, lote.lote, lote.cantidad, lote.vencimiento, lote.situacion]) {
+                    fila.insertCell().textContent = valor;
+                }
+                fila.lastElementChild.className = lote.situacion === 'Vencido' ? 'sit-vencido' : 'sit-por-vencer';
+            }
+            if (!reporte.filas.length) {
+                const celda = cuerpo.insertRow().insertCell();
+                celda.colSpan = 6;
+                celda.textContent = 'No se encontraron lotes para este período.';
+            }
+            resultado.hidden = false;
+            estado.textContent = '';
+        } catch (error) {
+            if (solicitud === version) estado.textContent = error.message;
+        } finally {
+            if (solicitud === version) {
+                resultado.removeAttribute('aria-busy');
+                actualizarControles();
+            }
+        }
+    });
+
+    imprimir.addEventListener('click', () => {
+        if (imprimir.disabled) return;
+        document.body.classList.add(claseImpresion);
+        window.print();
+    });
+    window.addEventListener('afterprint', () => document.body.classList.remove(claseImpresion));
+
+    pdf.addEventListener('click', async () => {
+        if (pdf.disabled) return;
+        exportando = true;
+        actualizarControles();
+        try {
+            const { desde, hasta } = resultado.dataset;
+            const respuesta = await window.reportesMedicamentos.reportePdf({ tipo: 'vencimientos', desde, hasta });
+            if (respuesta.error) throw new Error(respuesta.error);
+            estado.textContent = respuesta.datos.cancelado ? '' : 'PDF guardado en: ' + respuesta.datos.archivo;
+        } catch (error) {
+            estado.textContent = error.message;
+        } finally {
+            exportando = false;
+            actualizarControles();
+        }
+    });
 })();

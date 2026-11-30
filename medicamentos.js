@@ -179,9 +179,6 @@ $('tarjetero').addEventListener('click', evento => {
     $('nombre').focus();
 });
 
-// Botón "Reportes": abre la pantalla del reporte de vencimientos.
-$('abrir-reporte').addEventListener('click', () => { window.location.href = 'reporte-medicamentos.html'; });
-
 $('formEditar').addEventListener('submit', async evento => {
     evento.preventDefault();
     const boton = evento.currentTarget.querySelector('[type="submit"]');

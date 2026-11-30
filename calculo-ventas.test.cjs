@@ -23,6 +23,18 @@ test('descuentos por edad no se acumulan', () => {
     assert.equal(C.porcentajeDescuento(80), 30);
     assert.equal(C.porcentajeDescuento(null), 0);
 });
+test('verifica si el cliente ya cumplió 60 u 80 años', () => {
+    const hoy = new Date(2026, 10, 29);
+    for (const limite of [60, 80]) {
+        const anio = hoy.getFullYear() - limite;
+        const dni = `0801-${anio}-12345`;
+        assert(C.edadLimite(dni, hoy));
+        assert.equal(C.edadDesdeFechaNacimiento(dni, `${anio}-11-29`, hoy), limite);
+        assert.equal(C.edadDesdeFechaNacimiento(dni, `${anio}-11-30`, hoy), limite - 1);
+        assert.equal(C.edadDesdeFechaNacimiento(dni, `${anio}-02-30`, hoy), null);
+        assert.equal(C.edadDesdeFechaNacimiento(dni, `${anio - 1}-11-29`, hoy), null);
+    }
+});
 test('calcula descuento, ISV y total', () => {
     const lineas = [{ precio: 10000, cantidad: 2, aplicaIsv: true }, { precio: 5000, cantidad: 1, aplicaIsv: false }];
     const sin = C.calcularVenta(lineas, 30);

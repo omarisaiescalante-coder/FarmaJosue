@@ -125,7 +125,8 @@ test('Sueros por caja convierte cajas a sueros y conserva costo y precios de ven
     assert.equal(alta.args[3], 24);
     assert.equal(alta.args[6], '200.00');
     const precios = e.consultas.filter(c => c.sql.startsWith('INSERT INTO medicamento_presentaciones'));
-    assert.deepEqual(precios.map(c => c.args.slice(1)), [['Sueros por caja', '150.00', 12], ['Suero', '15.00', 1]]);
+    assert.deepEqual(precios.map(c => c.args.slice(1, 4)), [['Sueros por caja', '150.00', 12], ['Suero', '15.00', 1]]);
+    assert(precios.every(c => Number.isInteger(c.args[4])));
 });
 
 test('Rechaza compras sin lotes y valores inválidos antes de guardar', async () => {
@@ -169,7 +170,7 @@ test('Caja con blísteres conserva costo por caja y convierte existencias a unid
     assert.equal(detalle.args[0], 'LOT-000025');
     assert.deepEqual(detalle.args.slice(1, 8), [hoy, 'Caja', 'Blister', 2, 10, 3, '100.00']);
     const presentaciones = e.consultas.filter(c => c.sql.startsWith('INSERT INTO medicamento_presentaciones'));
-    assert.deepEqual(presentaciones.map(c => c.args.slice(1)), [['Caja', '150.00', 20], ['Blister', '80.00', 10], ['Unidad', '9.00', 1]]);
+    assert.deepEqual(presentaciones.map(c => c.args.slice(1)), [['Caja', '150.00', 20, 25], ['Blister', '80.00', 10, 25], ['Unidad', '9.00', 1, 25]]);
 });
 
 test('Caja con sobres no requiere unidades por blíster ni precio de unidad', async () => {
@@ -249,7 +250,7 @@ test('Permite precio solo por pastilla sin guardarlo como precio de caja', async
     await servicio.guardar(e.db, { id_usuario: 1 }, e.datos);
     const detalle = e.consultas.find(c => c.sql.startsWith('UPDATE lote'));
     assert.deepEqual(detalle.args.slice(8, 11), [null, null, '5.00']);
-    assert.deepEqual(e.consultas.find(c => c.sql.startsWith('INSERT INTO medicamento_presentaciones')).args, [1, 'Unidad', '5.00', 1]);
+    assert.deepEqual(e.consultas.find(c => c.sql.startsWith('INSERT INTO medicamento_presentaciones')).args.slice(0, 4), [1, 'Unidad', '5.00', 1]);
 });
 
 test('Exige al menos un precio para caja', async () => {

@@ -58,6 +58,25 @@ test('Todos los scripts locales referenciados por HTML existen y compilan', () =
     }
 });
 
+test('una consulta pendiente no restaura la sesión después de cerrar sesión', async () => {
+    const canales = new Map();
+    const usuario = { id_usuario: 1 };
+    let responder;
+    const db = { execute: () => new Promise(resolve => { responder = resolve; }) };
+    const electron = { ipcMain: { handle: (canal, fn) => canales.set(canal, fn) }, app: { whenReady: () => ({ then() {} }), on() {} } };
+    vm.runInNewContext(fs.readFileSync('main.js', 'utf8'), {
+        require: nombre => nombre === 'electron' ? electron : nombre === './database' ? db
+            : nombre === './auth' ? { autenticar: async () => usuario } : require(nombre),
+        console, __dirname, process,
+    });
+    await canales.get('login')({}, 'prueba', 'clave');
+    const consulta = canales.get('session:get')();
+    await canales.get('logout')();
+    responder([[usuario]]);
+    assert.equal((await consulta).usuario, null);
+    assert.equal((await canales.get('session:get')()).usuario, null);
+});
+
 test('Proveedor recorre preload, IPC Main y servicio al guardar', async () => {
     const canales = new Map();
     const escrituras = [];
@@ -76,7 +95,7 @@ test('Proveedor recorre preload, IPC Main y servicio al guardar', async () => {
     });
     let api;
     vm.runInNewContext(fs.readFileSync('puente.js', 'utf8'), {
-        require: () => ({ contextBridge: { exposeInMainWorld: (_nombre, valor) => { api = valor; } },
+        require: () => ({ contextBridge: { exposeInMainWorld: (nombre, valor) => { if (nombre === 'farmacia') api = valor; } },
             ipcRenderer: { invoke: async (canal, datos) => {
                 assert(canales.has(canal), `Falta handler ${canal}`);
                 return canales.get(canal)({}, datos);
@@ -93,7 +112,7 @@ test('Proveedor recorre preload, IPC Main y servicio al guardar', async () => {
 test('Preload explica cómo recuperar una instancia con handlers antiguos', async () => {
     let api;
     vm.runInNewContext(fs.readFileSync('puente.js', 'utf8'), {
-        require: () => ({ contextBridge: { exposeInMainWorld: (_nombre, valor) => { api = valor; } },
+        require: () => ({ contextBridge: { exposeInMainWorld: (nombre, valor) => { if (nombre === 'farmacia') api = valor; } },
             ipcRenderer: { invoke: async () => { throw new Error("No handler registered for 'proveedores:guardar'"); } },
         }),
     });
@@ -107,6 +126,22 @@ test('Ventas y Medicamentos rechazan sesiones inexistentes o desactivadas', asyn
             await assert.rejects(operacion(db, { id_usuario: 1 }), /activa/);
         }
     }
+});
+test('Los reportes rechazan fechas inexistentes y admiten el día bisiesto', async () => {
+    let consultasReporte = 0;
+    const db = { execute: async sql => {
+        if (sql.includes('FROM usuarios')) return [[{ id_usuario: 1 }]];
+        consultasReporte++;
+        return [[]];
+    } };
+    for (const reporte of [ventas.reporte, medicamentos.reporteVencimientos]) {
+        await assert.rejects(reporte(db, { id_usuario: 1 }, { desde: '2026-02-30', hasta: '2026-03-01' }), /válid/);
+    }
+    assert.equal(consultasReporte, 0);
+    for (const reporte of [ventas.reporte, medicamentos.reporteVencimientos]) {
+        await reporte(db, { id_usuario: 1 }, { desde: '2024-02-29', hasta: '2024-02-29' });
+    }
+    assert.equal(consultasReporte, 2);
 });
 test('Editar medicamento valida los campos antes de escribir', async () => {
     let consultas = 0;

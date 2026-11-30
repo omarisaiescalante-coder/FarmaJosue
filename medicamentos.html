@@ -7,8 +7,11 @@
     <title>Medicamentos | Farmacia Josue</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="Medicamentos.css">
+    <link rel="stylesheet" href="compras-reporte.css">
+    <link rel="stylesheet" href="reporte-medicamentos.css">
     <script src="stock-empaques.js" defer></script>
     <script src="medicamentos.js" defer></script>
+    <script src="reporte-medicamentos.js" defer></script>
     <script src="navegacion.js" defer></script>
 </head>
 
@@ -28,7 +31,7 @@
 
 <p id="medicamentos-mensaje" role="status" aria-live="polite"></p>
 <h1>Modulo de Medicamentos</h1>
-<button id="abrir-reporte" type="button">Reportes</button>
+<button id="abrir-reporte" type="button" aria-haspopup="dialog">Reportes</button>
 
 
 <section class="caja">
@@ -66,6 +69,55 @@
 </section>
 
 </main>
+
+<dialog id="reporte-vencimientos" class="reporte-compras-modal" aria-labelledby="titulo-vencimientos">
+    <header class="reporte-compras-controles reporte-ventas-cabecera">
+        <div>
+            <p class="reporte-ventas-etiqueta">FARMACIA JOSUÉ</p>
+            <h2 id="titulo-vencimientos">Reporte de vencimientos</h2>
+        </div>
+        <button id="cerrar-vencimientos" class="reporte-ventas-cerrar" type="button" aria-label="Cerrar reporte">×</button>
+    </header>
+    <div class="reporte-ventas-cuerpo">
+        <form id="filtros-vencimientos" class="reporte-compras-controles reporte-ventas-filtros">
+            <div>
+                <label for="periodo-vencimientos">Período</label>
+                <select id="periodo-vencimientos" autofocus>
+                    <option value="hoy">Hoy</option>
+                    <option value="semana">Últimos 7 días</option>
+                    <option value="mes" selected>Este mes</option>
+                    <option value="personalizado">Rango de fechas</option>
+                </select>
+            </div>
+            <div><label for="desde-vencimientos">Desde</label><input id="desde-vencimientos" type="date" required></div>
+            <div><label for="hasta-vencimientos">Hasta</label><input id="hasta-vencimientos" type="date" required></div>
+            <button id="consultar-vencimientos" type="submit">Consultar</button>
+        </form>
+        <p id="rep-mensaje" class="reporte-compras-controles reporte-ventas-estado" role="status"></p>
+        <section id="rep-resultado" hidden>
+            <header class="reporte-compras-titulo">
+                <p>Farmacia Josué</p>
+                <h2>Reporte de vencimientos</h2>
+                <p>Período del <span id="rep-desde"></span> al <span id="rep-hasta"></span></p>
+            </header>
+            <dl class="reporte-ventas-totales resumen-vencimientos">
+                <div><dt>Total de lotes</dt><dd id="rep-total"></dd></div>
+                <div><dt>Vencidos</dt><dd id="rep-vencidos"></dd></div>
+                <div><dt>Por vencer</dt><dd id="rep-por-vencer"></dd></div>
+            </dl>
+            <div class="reporte-compras-tabla-contenedor" role="region" aria-label="Detalle de lotes" tabindex="0">
+                <table>
+                    <thead><tr><th scope="col">Código</th><th scope="col">Medicamento</th><th scope="col">Lote</th><th scope="col">Cantidad</th><th scope="col">Vence</th><th scope="col">Situación</th></tr></thead>
+                    <tbody id="rep-cuerpo"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <footer class="reporte-compras-controles reporte-ventas-pie">
+        <button id="imprimir-vencimientos" type="button" disabled>Imprimir</button>
+        <button id="pdf-vencimientos" type="button" disabled>Guardar PDF</button>
+    </footer>
+</dialog>
 
 </body>
 

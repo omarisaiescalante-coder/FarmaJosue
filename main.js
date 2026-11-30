@@ -12,6 +12,8 @@ const ventas = require('./ventas-servicios');
 for (const operacion of ['cargar', 'listar', 'guardar', 'factura', 'resumen', 'reporte']) {
     ipcMain.handle(`ventas:${operacion}`, async (_evento, datos) => {
         try {
+            if (operacion === 'guardar' && (!datos?.confirmacion || typeof datos.confirmacion !== 'object'))
+                throw new Error('Confirma los importes de la venta antes de guardarla.');
             return { datos: await ventas[operacion](db, usuarioActivo, datos) };
         } catch (error) {
             console.error(`ventas:${operacion}`, error.code || error.message);
@@ -22,13 +24,14 @@ for (const operacion of ['cargar', 'listar', 'guardar', 'factura', 'resumen', 'r
 
 // Conserva el usuario conectado en memoria mientras la app permanece abierta.
 let usuarioActivo = null;
+let revisionSesion = 0;
 function guardarPdfModulo(modulo, tipos) {
     return async (evento, datos) => {
         try {
             await require('./sesion-servicio').autorizar(db, usuarioActivo, modulo);
             const url = new URL(evento.sender.getURL());
             if (url.protocol !== 'file:' || path.resolve(require('node:url').fileURLToPath(url)) !== path.join(__dirname, modulo + '.html'))
-                throw new Error('Abrí Reportes desde el módulo de ' + (modulo === 'ventas' ? 'Ventas.' : 'Compras.'));
+                throw new Error('Abre el reporte desde el módulo correspondiente.');
             if (!tipos.includes(datos?.tipo)) throw new Error('Generá un reporte antes de guardarlo.');
             return { datos: await require('./reporte-pdf').guardarReportePDF({
                 sender: evento.sender, ventana: BrowserWindow.fromWebContents(evento.sender), dialog,
@@ -53,11 +56,14 @@ for (const operacion of ['listar', 'guardar', 'eliminar']) {
 // Recibe las credenciales desde el puente y valida el acceso en MySQL.
 ipcMain.handle('login', async (_evento, usuario, contrasena) => {
 
+    const revision = ++revisionSesion;
     usuarioActivo = null;
 
     try {
 
-        usuarioActivo = await autenticar(db, usuario, contrasena);
+        const autenticado = await autenticar(db, usuario, contrasena);
+        if (revision !== revisionSesion) return { error: 'La solicitud de inicio de sesión ya no está vigente.' };
+        usuarioActivo = autenticado;
 
         return usuarioActivo
             ? { usuario: usuarioActivo }
@@ -79,6 +85,7 @@ ipcMain.handle('login', async (_evento, usuario, contrasena) => {
 // Borra la cuenta activa para cerrar la sesion.
 ipcMain.handle('logout', () => {
 
+    revisionSesion++;
     usuarioActivo = null;
 
 });
@@ -88,6 +95,7 @@ ipcMain.handle('logout', () => {
 ipcMain.handle('session:get', async () => {
 
     if (!usuarioActivo) return { usuario: null };
+    const revision = revisionSesion;
 
     try {
 
@@ -96,6 +104,7 @@ ipcMain.handle('session:get', async () => {
             [usuarioActivo.id_usuario],
         );
 
+        if (revision !== revisionSesion) return { usuario: usuarioActivo };
         usuarioActivo = filas[0] || null;
 
         return { usuario: usuarioActivo };
@@ -269,43 +278,11 @@ app.on('window-all-closed', () => {
 
 });
 
-// ===== Reporte de vencimientos de medicamentos (con PDF) =====
-{
-    const { ipcMain: ipc, dialog: dlg, BrowserWindow: Ventana, app: aplicacion } = require('electron');
-    const ruta = require('node:path');
-    const { writeFile } = require('node:fs/promises');
-    const base = require('./database');
-    const servicio = require('./medicamentos-servicio');
-
-    // Consulta los lotes vencidos y próximos a vencer entre dos fechas.
-    ipc.removeHandler('medicamentos:reporteVencimientos');
-    ipc.handle('medicamentos:reporteVencimientos', async (_evento, datos) => {
-        try {
-            return { datos: await servicio.reporteVencimientos(base, usuarioActivo, datos) };
-        } catch (error) {
-            return { error: error.message };
-        }
-    });
-
-    // Guarda en PDF la pantalla del reporte (lo que se ve al imprimir).
-    ipc.removeHandler('medicamentos:reportePdf');
-    ipc.handle('medicamentos:reportePdf', async (evento) => {
-        try {
-            if (!usuarioActivo) throw new Error('Inicia sesión para continuar.');
-            const ventana = Ventana.fromWebContents(evento.sender);
-            const nombre = `reporte-vencimientos-${new Date().toISOString().slice(0, 10)}.pdf`;
-            const { canceled, filePath } = await dlg.showSaveDialog(ventana, {
-                title: 'Guardar reporte en PDF',
-                defaultPath: ruta.join(aplicacion.getPath('documents'), nombre),
-                filters: [{ name: 'PDF', extensions: ['pdf'] }],
-            });
-            if (canceled || !filePath) return { datos: { cancelado: true } };
-            const pdf = await evento.sender.printToPDF({ printBackground: true, pageSize: 'A4' });
-            await writeFile(filePath, pdf);
-            return { datos: { ruta: filePath } };
-        } catch (error) {
-            console.error('medicamentos:reportePdf', error.message);
-            return { error: 'No se pudo generar el PDF.' };
-        }
-    });
-}
+ipcMain.handle('medicamentos:reporteVencimientos', async (_evento, datos) => {
+    try {
+        return { datos: await medicamentos.reporteVencimientos(db, usuarioActivo, datos) };
+    } catch (error) {
+        return { error: error.message };
+    }
+});
+ipcMain.handle('medicamentos:reportePdf', guardarPdfModulo('medicamentos', ['vencimientos']));

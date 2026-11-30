@@ -1,4 +1,5 @@
 const { autorizar } = require('./sesion-servicio');
+const { fechaValida } = require('./fechas-lote');
 
 // Equivalencia de cada presentación en las unidades internas del inventario.
 const CAMPO_EQUIVALENCIA = 'unidades_stock';
@@ -75,8 +76,7 @@ async function actualizar(db, sesion, datos) {
 async function reporteVencimientos(db, sesion, datos) {
     await autorizar(db, sesion, 'medicamentos');
     const desde = String(datos?.desde || ''), hasta = String(datos?.hasta || '');
-    const valida = f => /^\d{4}-\d{2}-\d{2}$/.test(f) && !Number.isNaN(Date.parse(f));
-    if (!valida(desde) || !valida(hasta)) throw new Error('Elige una fecha de inicio y una fecha final válidas.');
+    if (!fechaValida(desde) || !fechaValida(hasta)) throw new Error('Elige una fecha de inicio y una fecha final válidas.');
     if (desde > hasta) throw new Error('La fecha de inicio no puede ser mayor que la fecha final.');
     const [filas] = await db.execute(`SELECT m.codigo, m.nombre AS medicamento, l.numero_lote AS lote,
         l.cantidad_disponible AS cantidad, DATE_FORMAT(l.fecha_vencimiento, '%Y-%m-%d') AS vencimiento,
