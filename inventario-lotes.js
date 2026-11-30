@@ -17,7 +17,7 @@
     const titulos = crear('div');
     const titulo = crear('h2', 'Inventario de Lotes');
     titulo.id = 'inventarioTitulo';
-    titulos.append(titulo, crear('p', 'Consulta los lotes y despliega sus medicamentos.'));
+    titulos.append(titulo, crear('p', 'Consulta los datos, precios y existencias de cada lote de esta compra.'));
     const cerrar = boton('Cerrar');
     cabecera.append(titulos, cerrar);
     const contenido = crear('div', undefined, 'inventario-contenido');
@@ -271,9 +271,6 @@
         async abrir(compras, nombre = 'Inventario de Lotes', opciones = {}) {
             const actual = ++version;
             isModalMode = opciones.isModalMode === true;
-            titulos.querySelector('p').textContent = isModalMode
-                ? 'Consulta los datos, precios y existencias de cada lote de esta compra.'
-                : 'Consulta los lotes y despliega sus medicamentos.';
             if (isModalMode && !modal.open) {
                 origen = document.activeElement;
                 posicionOrigen = window.scrollY;
@@ -283,18 +280,14 @@
                 cerrar.hidden = false;
             } else {
                 if (!pagina) throw new Error('No se encontr? el contenedor de la p?gina de lotes.');
-                pagina.append(cabecera, contenido);
-                cerrar.hidden = true;
+                pagina.append(contenido);
                 window.inventarioCompras.mostrarLotes();
             }
             titulo.textContent = nombre;
             contenido.replaceChildren(crear('p', 'Cargando lotes…', 'inventario-estado'));
             contenido.setAttribute('aria-busy', 'true');
             if (isModalMode && !modal.open) modal.showModal();
-            if (!isModalMode) {
-                titulo.tabIndex = -1;
-                titulo.focus();
-            }
+            if (!isModalMode) pagina.focus();
             try {
                 // Procesar por compra evita saturar el canal IPC o el pool de conexiones.
                 const registros = [];

@@ -66,7 +66,7 @@ app.whenReady().then(async () => {
                 if (nombre.startsWith('precio_venta')) {
                     const forma = nombre === 'precio_venta' ? 'Caja' : 'Unidad';
                     let fila = [...lote.querySelectorAll('[data-forma-venta]')].find(f => f.querySelector('select').value === forma);
-                    if (!fila) { [...lote.querySelectorAll('button')].find(b => b.textContent.includes('+ Otra')).click(); fila = [...lote.querySelectorAll('[data-forma-venta]')].at(-1); fila.querySelector('select').value = forma; fila.querySelector('select').dispatchEvent(new Event('change')); }
+                    if (!fila) { [...lote.querySelectorAll('button')].find(b => b.textContent.includes('+ Agregar')).click(); fila = [...lote.querySelectorAll('[data-forma-venta]')].at(-1); fila.querySelector('select').value = forma; fila.querySelector('select').dispatchEvent(new Event('change')); }
                     fila.querySelector('input').value = valor; fila.querySelector('[data-equivalencia]').value = forma === 'Caja' ? 1 : (campo('unidades_por_paquete').value || 10); fila.querySelector('[data-equivalencia]').dispatchEvent(new Event('input', {bubbles: true})); return;
                 }
                 campo(nombre).value = valor; campo(nombre).dispatchEvent(new Event('change'));
@@ -218,6 +218,20 @@ app.whenReady().then(async () => {
             cambiar('nombre_medicamento', 'Existente');
             cambiar('tipo_medicamento', 'Frasco'); cambiar('modalidad_venta', 'Caja'); cambiar('paquetes_por_caja', '10'); cambiar('precio_venta', '20');
             cambiar('cantidad', '3'); cambiar('precio', '10');
+            cambiar('fecha_fabricacion', '2099-01-01');
+            cambiar('fecha_vencimiento', window.limitesFechasLote().hoy);
+            lote.querySelector('[data-guardar-lote]').click();
+            const avisosLote = document.querySelector('.compra-avisos-fechas');
+            assert(avisosLote?.children.length === 2 && /creación/.test(avisosLote.textContent) &&
+                /expiración/.test(avisosLote.textContent), 'Guardar lote muestra ambas validaciones');
+            assert(document.querySelectorAll('#lotesAgregados .compras-lote-compacto').length === 1 &&
+                campo('fecha_fabricacion').value === '2099-01-01', 'Conserva el editor sin añadir un lote inválido');
+            avisosLote.querySelector('button').click();
+            assert(avisosLote.children.length === 1, 'Permite cerrar un aviso individualmente');
+            form.requestSubmit();
+            const avisosFechas = document.querySelector('.compra-avisos-fechas');
+            assert(avisosFechas?.children.length === 2 && /creación/.test(avisosFechas.textContent) &&
+                /expiración/.test(avisosFechas.textContent), 'Guardar muestra las burbujas de ambas fechas');
             cambiar('fecha_fabricacion', window.limitesFechasLote().hoy); cambiar('fecha_vencimiento', '2099-01-01');
             lote.querySelector('[data-guardar-lote]').click();
             assert(document.querySelectorAll('#lotesAgregados .compras-lote-compacto').length === 2, 'No conserva ambos lotes');

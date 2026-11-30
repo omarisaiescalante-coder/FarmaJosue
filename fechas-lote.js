@@ -1,15 +1,8 @@
 (function (root) {
     const fechaLocal = dia => `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`;
 
-    function sumarMeses(fecha, meses) {
-        const destino = new Date(fecha.getFullYear(), fecha.getMonth() + meses, 1);
-        const ultimoDia = new Date(destino.getFullYear(), destino.getMonth() + 1, 0).getDate();
-        destino.setDate(Math.min(fecha.getDate(), ultimoDia));
-        return fechaLocal(destino);
-    }
-
     function limitesFechasLote(hoy = new Date()) {
-        return { hoy: fechaLocal(hoy), fabricacionMin: sumarMeses(hoy, -2), vencimientoMin: sumarMeses(hoy, 12) };
+        return { hoy: fechaLocal(hoy) };
     }
 
     function fechaValida(valor) {
@@ -18,6 +11,17 @@
         return Number.isFinite(fecha.getTime()) && fecha.toISOString().slice(0, 10) === valor;
     }
 
-    if (typeof module !== 'undefined') module.exports = { limitesFechasLote, fechaValida };
-    else root.limitesFechasLote = limitesFechasLote;
+    function erroresFechasLote(lote, hoy = fechaLocal(new Date())) {
+        const errores = [];
+        const creacion = lote.fecha_fabricacion;
+        const expiracion = lote.fecha_vencimiento;
+        if ((creacion || lote.presentacion_ingreso) && (!fechaValida(creacion) || creacion > hoy))
+            errores.push('Elegí una fecha de creación válida, anterior o igual a hoy.');
+        if (!fechaValida(expiracion) || expiracion <= hoy)
+            errores.push('Elegí una fecha de expiración válida, posterior a hoy.');
+        return errores;
+    }
+
+    if (typeof module !== 'undefined') module.exports = { limitesFechasLote, fechaValida, erroresFechasLote };
+    else Object.assign(root, { limitesFechasLote, erroresFechasLote });
 })(typeof window !== 'undefined' ? window : globalThis);

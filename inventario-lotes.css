@@ -58,16 +58,38 @@ body[data-module="compras"] .inventario-editor select[name="fecha_edicion"] { pa
 
 /* Accesos principales y contexto de la compra seleccionada. */
 .compras-barra-superior { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: .75rem; }
-.compras-barra-superior h1 { margin: 0; }
-.compras-accesos { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; margin-left: auto; }
+.compras-accesos {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: clamp(1rem, 3vw, 2rem);
+    border-bottom: 1px solid #d5e0ec;
+    flex: 1 1 auto;
+}
+.compras-accesos a {
+    border-bottom: 3px solid transparent;
+    padding: .7rem .15rem .6rem;
+    color: #465e78;
+    text-decoration: none;
+    font-weight: 600;
+}
+.compras-accesos a:hover { color: #153d67; border-color: #afc6df; }
+.compras-accesos a[aria-current="page"] { color: #153d67; border-color: #2463a2; }
+.compras-accesos a[aria-disabled="true"] { opacity: .55; cursor: default; }
 .inventario-tabla .inventario-lote-destacado > td { background: #e6efff; border-bottom-color: #a7bfe5; }
 .inventario-tabla .inventario-lote-destacado > td:first-child { box-shadow: inset 4px 0 #2459a6; font-weight: 700; }
 #vistaInventarioCompras[hidden], #vistaRegistroCompras[hidden] { display: none !important; }
 .compras-barra-superior button[hidden] { display: none; }
-.compras-accesos #volverRegistroCompras { flex: 0 0 auto; min-width: 36px; padding: 4px 9px; font-size: 19px; }
 @media (max-width: 600px) {
-    .compras-accesos { width: 100%; justify-content: flex-start; gap: .4rem; }
-    .compras-accesos button { flex: 1 1 auto; }
+    .compras-accesos { flex-basis: 100%; font-size: .9rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #vistaRegistroCompras:not([hidden]),
+    #vistaInventarioCompras:not([hidden]),
+    #vistaInventarioLotes:not([hidden]) { animation: compras-entrada .2s ease-out; }
+    @keyframes compras-entrada {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 }
 
 /* En modo página el componente ocupa el área principal, sin backdrop ni altura limitada. */

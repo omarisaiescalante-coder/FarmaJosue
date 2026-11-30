@@ -2,7 +2,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const servicio = require('./compras-servicio');
 const { limitesFechasLote } = require('./fechas-lote');
-const { hoy, fabricacionMin, vencimientoMin } = limitesFechasLote();
+const { hoy } = limitesFechasLote();
+const manana = new Date(Date.parse(hoy) + 86400000).toISOString().slice(0, 10);
 
 function escenario(fallarLote = false) {
     const consultas = [];
@@ -80,17 +81,16 @@ test('Acumula dos entradas del mismo medicamento con factores de empaque distint
 
 test('Aplica los límites de fabricación y vencimiento al guardar un lote', async () => {
     const e = escenario();
-    const lote = { ...e.datos.lotes[0], fecha_fabricacion: fabricacionMin, fecha_vencimiento: vencimientoMin };
+    const lote = { ...e.datos.lotes[0], fecha_fabricacion: hoy, fecha_vencimiento: manana };
     const guardar = cambios => servicio.guardar(e.db, { id_usuario: 1 }, { ...e.datos, lotes: [{ ...lote, ...cambios }] });
-    const diaAnterior = fecha => new Date(Date.parse(fecha) - 86400000).toISOString().slice(0, 10);
-    await assert.rejects(guardar({ fecha_fabricacion: diaAnterior(fabricacionMin) }), /dos meses/);
-    await assert.rejects(guardar({ fecha_fabricacion: vencimientoMin }), /fabricaci/);
-    await assert.rejects(guardar({ fecha_vencimiento: diaAnterior(vencimientoMin) }), /al menos un a/);
+    await assert.rejects(guardar({ fecha_fabricacion: manana }), /creación/);
+    await assert.rejects(guardar({ fecha_vencimiento: hoy }), /expiración/);
+    await assert.rejects(guardar({ fecha_vencimiento: '2000-01-01' }), /expiración/);
     assert.deepEqual(e.pasos, []);
     await guardar({});
     assert.deepEqual(e.pasos, ['inicio', 'commit', 'release']);
     assert.deepEqual(limitesFechasLote(new Date(2024, 1, 29)), {
-        hoy: '2024-02-29', fabricacionMin: '2023-12-29', vencimientoMin: '2025-02-28',
+        hoy: '2024-02-29',
     });
 });
 
@@ -189,7 +189,7 @@ test('Rechaza empaques, precios y fechas inválidos sin iniciar transacción', a
         { contenido_caja: 'Frasco' }, { paquetes_por_caja: 0 }, { paquetes_por_caja: '1.5' },
         { unidades_por_blister: 0 }, { precio_venta: 0 }, { precio_venta_contenido: '-1' },
         { precio_venta_unidad: '0.001' }, { fecha_fabricacion: '2025-02-30' },
-        { fecha_fabricacion: vencimientoMin }, { fecha_fabricacion: '' }, { presentacion_ingreso: 'Otro' },
+        { fecha_fabricacion: manana }, { fecha_fabricacion: '' }, { presentacion_ingreso: 'Otro' },
         { paquetes_por_caja: 2147483647 },
     ]) {
         const e = escenario();

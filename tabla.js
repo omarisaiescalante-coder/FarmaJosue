@@ -129,7 +129,6 @@ function agregarLote() {
     leyenda.textContent = 'LOTE Y PRECIO COMPRA';
     lote.append(leyenda);
     const numero = ++siguienteLote;
-    const fechasPermitidas = window.limitesFechasLote();
     for (const [campo, titulo, tipo] of [
         ['nombre_medicamento', 'Nombre del medicamento', 'text'], ['numero_lote', 'Número de lote', 'text'],
         ['id_medicamento', '', 'hidden'], ['laboratorio', '', 'hidden'],
@@ -140,7 +139,7 @@ function agregarLote() {
         ['paquetes_por_caja', 'Blísteres por caja', 'number'],
         ['unidades_por_blister', 'Pastillas por blíster', 'number'],
         ['precio', 'Precio de compra por caja contenedora', 'number'],
-        ['fecha_fabricacion', 'Fecha de fabricación', 'date'], ['fecha_vencimiento', 'Fecha de vencimiento', 'date'],
+        ['fecha_fabricacion', 'Fecha de creación', 'date'], ['fecha_vencimiento', 'Fecha de expiración', 'date'],
     ]) {
         const grupo = document.createElement('div');
         grupo.className = 'col-12 col-md-6';
@@ -153,18 +152,13 @@ function agregarLote() {
         label.htmlFor = input.id;
         input.dataset.campo = campo;
         input.className = tipo === 'select' ? 'form-select' : 'form-control';
-        input.required = tipo !== 'hidden' && campo !== 'numero_lote';
+        input.required = tipo !== 'hidden' && tipo !== 'date' && campo !== 'numero_lote';
         if (tipo === 'select') {
                 input.add(new Option('Seleccioná...', ''));
                 const opciones = ['Pastilla', 'Frasco', 'Ampolla', 'Suero'];
                 const etiquetas = { Blister: 'Blíster' };
                 for (const opcion of opciones) input.add(new Option(etiquetas[opcion] || opcion, opcion));
         } else input.type = tipo;
-        if (campo === 'fecha_fabricacion') {
-            input.min = fechasPermitidas.fabricacionMin;
-            input.max = fechasPermitidas.hoy;
-        }
-        if (campo === 'fecha_vencimiento') input.min = fechasPermitidas.vencimientoMin;
         if (tipo === 'hidden') grupo.hidden = true;
         if (campo === 'numero_lote') { input.maxLength = 50; input.placeholder = 'Escribí el lote o dejá vacío para generarlo'; }
         if (campo === 'nombre_medicamento') { input.maxLength = 150; input.autocomplete = 'off'; }
@@ -196,7 +190,7 @@ function agregarLote() {
     const filas = document.createElement('div');
     const agregarForma = document.createElement('button');
     agregarForma.type = 'button'; agregarForma.className = 'btn btn-outline-success mt-2';
-    agregarForma.textContent = '+ Otra';
+    agregarForma.textContent = '+ Agregar';
     ventas.append(filas, agregarForma); campo('fecha_fabricacion').parentElement.before(ventas);
     campo('nombre_medicamento').parentElement.className = 'col-12';
     for (const nombre of ['numero_lote', 'cantidad', 'precio']) campo(nombre).parentElement.className = 'col-12 col-md-4';
@@ -340,9 +334,12 @@ function agregarLote() {
     guardarLote.textContent = 'Guardar';
     guardarLote.dataset.guardarLote = '';
     guardarLote.addEventListener('click', () => {
-        if (![...detalle.querySelectorAll('input, select')].every(input => input.disabled || input.reportValidity())) return;
+        const datos = datosLote(lote);
+        const errores = window.erroresFechasLote(datos);
+        mostrarErroresCompra(errores);
+        if (errores.length || !validarCamposCompra(detalle.querySelectorAll('input, select'))) return;
         if (!filas.children.length) { mensaje('Agregá una forma de venta.', true); return; }
-        const agregado = { nombre: campo('nombre_medicamento').value.trim(), datos: datosLote(lote) };
+        const agregado = { nombre: campo('nombre_medicamento').value.trim(), datos };
         if (loteEnEdicion === null) lotesAgregados.push(agregado);
         else lotesAgregados[loteEnEdicion] = agregado;
         pintarLotesAgregados();
@@ -563,8 +560,47 @@ function agregarRegistroMedicamento(lote, selector, buscador) {
 
 function mensaje(texto, error = false) {
     const elemento = document.getElementById('message');
-    elemento.textContent = texto;
-    elemento.className = `alert ${error ? 'alert-danger' : 'alert-success'}`;
+    elemento.textContent = error ? '' : texto;
+    elemento.className = error ? '' : 'alert alert-success';
+    if (error) mostrarErroresCompra([texto]);
+}
+
+function mostrarErroresCompra(errores) {
+    document.querySelector('.compra-avisos-fechas')?.remove();
+    if (!errores.length) return;
+    const contenedor = document.createElement('div');
+    contenedor.className = 'compra-avisos-fechas';
+    for (const error of errores) {
+        const burbuja = document.createElement('div');
+        const icono = document.createElement('span');
+        icono.className = 'compra-aviso-icono';
+        icono.setAttribute('aria-hidden', 'true');
+        icono.textContent = '×';
+        const texto = document.createElement('span');
+        texto.setAttribute('role', 'alert');
+        texto.textContent = error;
+        const cerrar = document.createElement('button');
+        cerrar.type = 'button';
+        cerrar.setAttribute('aria-label', 'Cerrar aviso');
+        cerrar.textContent = '×';
+        cerrar.onclick = () => {
+            burbuja.remove();
+            if (!contenedor.children.length) contenedor.remove();
+        };
+        burbuja.append(icono, texto, cerrar);
+        contenedor.append(burbuja);
+    }
+    document.body.append(contenedor);
+    setTimeout(() => contenedor.remove(), 8000);
+}
+
+function validarCamposCompra(campos) {
+    const invalido = [...campos].find(campo => campo.willValidate && !campo.validity.valid);
+    if (!invalido) return true;
+    const etiqueta = invalido.labels?.[0]?.textContent.trim();
+    mostrarErroresCompra([etiqueta ? `${etiqueta}. ${invalido.validationMessage}` : invalido.validationMessage]);
+    invalido.focus();
+    return false;
 }
 async function solicitar(promesa) {
     const respuesta = await promesa;
@@ -682,7 +718,9 @@ async function verLotes(compra) {
     // Una compra puede contener varios lotes: se pasa su ID para mostrar todos sus lotes.
     return window.inventarioLotes.abrir([compra], `Lotes de ${compra.numero_factura}`, { isModalMode: true, compraId: compra.id_compra, expandir: true });
 }
-document.getElementById('verLotesRegistrados')?.addEventListener('click', () => {
+document.getElementById('verLotesRegistrados')?.addEventListener('click', evento => {
+    evento.preventDefault();
+    if (evento.currentTarget.getAttribute('aria-disabled') === 'true') return;
     const paginaLotes = document.getElementById('vistaInventarioLotes');
     if (paginaLotes && !paginaLotes.hidden) return;
     window.inventarioLotes.abrir(comprasRegistradas, 'Inventario de Lotes', { isModalMode: false });
@@ -693,7 +731,7 @@ async function cargar() {
     comprasRegistradas = datos.compras;
     window.inventarioCompras?.actualizar(datos.compras, verLotes);
     const accesoLotes = document.getElementById('verLotesRegistrados');
-    if (accesoLotes) accesoLotes.disabled = false;
+    accesoLotes?.removeAttribute('aria-disabled');
     // Una ventana recargada puede seguir conectada al servicio anterior de Electron.
     // Conserva el correlativo visible también cuando esa respuesta aún no incluye la secuencia.
     siguienteFactura = datos.siguienteFactura || `FAC#${Math.max(0, ...datos.compras.map(compra => Number(compra.id_compra) || 0)) + 1}`;
@@ -769,13 +807,19 @@ form.addEventListener('submit', async (evento) => {
     const incluirActual = loteActualTieneDatos(actual);
     // El editor vac?o no impide guardar los lotes ya a?adidos.
     if (actual && !incluirActual) actual.disabled = true;
-    const valido = form.reportValidity();
+    const valido = validarCamposCompra(form.elements);
     const datos = Object.fromEntries(new FormData(form));
     if (actual && !incluirActual) actual.disabled = false;
     if (!valido) return;
     datos.lotes = lotesAgregados.filter((lote, indice) => indice !== loteEnEdicion).map(lote => ({ ...lote.datos }));
     if (incluirActual) datos.lotes.push(datosLote(actual));
     if (!datos.lotes.length) { mensaje('Agregá al menos un lote a la compra.', true); return; }
+    const hoy = window.limitesFechasLote().hoy;
+    const avisos = datos.lotes.flatMap((lote, indice) =>
+        window.erroresFechasLote(lote, hoy).map(error =>
+            `Lote ${lote.numero_lote || indice + 1}. ${error}`));
+    mostrarErroresCompra(avisos);
+    if (avisos.length) return;
     const controles = [...form.elements, ...document.querySelectorAll('#lotesAgregados button'), guardar, limpiar].map(c => [c, c.disabled]);
     controles.forEach(([c]) => { c.disabled = true; });
     let guardada = false;

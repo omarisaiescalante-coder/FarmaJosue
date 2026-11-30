@@ -9,40 +9,39 @@
     const reportes = document.getElementById('abrirReporteCompras');
     if (!registro || !historial || !acceso || !accesoLotes) return;
     const titulo = document.getElementById('pageTitle');
-    const descripcion = document.getElementById('pageDescription');
     let abrirLotes;
     let compras = [];
     let posicion = 0;
     function actualizarAccesos() {
         const enCompras = !historial.hidden;
         const enLotes = paginaLotes && !paginaLotes.hidden;
-        if (volver) volver.hidden = !registro.hidden;
         if (reportes) reportes.hidden = registro.hidden;
-        acceso.setAttribute('aria-controls', historial.id);
-        accesoLotes.setAttribute('aria-controls', 'vistaInventarioLotes');
-        acceso.setAttribute('aria-expanded', String(enCompras));
-        accesoLotes.setAttribute('aria-expanded', String(!!enLotes));
+        for (const [enlace, activo] of [[volver, !registro.hidden], [acceso, enCompras], [accesoLotes, enLotes]]) {
+            if (activo) enlace?.setAttribute('aria-current', 'page');
+            else enlace?.removeAttribute('aria-current');
+        }
     }
     function cambiarVista(mostrarHistorial) {
-        const volverDesdeLotes = paginaLotes && !paginaLotes.hidden;
         if (paginaLotes) paginaLotes.hidden = true;
         registro.hidden = mostrarHistorial;
         historial.hidden = !mostrarHistorial;
-        titulo.textContent = mostrarHistorial ? 'Inventario de Compras' : 'Compras';
-        descripcion.hidden = !mostrarHistorial;
-        descripcion.textContent = mostrarHistorial ? 'Consulta las compras registradas y los lotes asociados.' : '';
+        titulo.hidden = mostrarHistorial;
         actualizarAccesos();
         if (mostrarHistorial) {
-            document.getElementById('historialComprasTitulo').focus();
+            historial.focus();
         } else {
-            (volverDesdeLotes ? accesoLotes : acceso).focus({ preventScroll: true });
+            volver?.focus({ preventScroll: true });
             window.scrollTo(0, posicion);
         }
     }
     actualizarAccesos();
-    if (volver) volver.onclick = () => cambiarVista(false);
-    acceso.onclick = () => {
-        if (!historial.hidden) return;
+    if (volver) volver.onclick = evento => {
+        evento.preventDefault();
+        if (registro.hidden) cambiarVista(false);
+    };
+    acceso.onclick = evento => {
+        evento.preventDefault();
+        if (!historial.hidden || acceso.getAttribute('aria-disabled') === 'true') return;
         if (!registro.hidden) posicion = window.scrollY;
         cambiarVista(true);
     };
@@ -56,19 +55,15 @@
             registro.hidden = true;
             historial.hidden = true;
             paginaLotes.hidden = false;
-            titulo.textContent = 'Inventario de Lotes';
-            descripcion.hidden = false;
-            descripcion.textContent = 'Inventario general de lotes y sus medicamentos.';
+            titulo.hidden = true;
             actualizarAccesos();
         },
         actualizar(filas, accionLotes) {
             compras = filas;
             abrirLotes = accionLotes;
             const contenedor = document.getElementById('historialComprasTabla');
-            const resumen = document.getElementById('historialComprasResumen');
-            resumen.textContent = `${compras.length} compras registradas · Total: ${dinero(compras.reduce((suma, c) => suma + Number(c.total || 0), 0))}`;
             contenedor.replaceChildren();
-            acceso.disabled = false;
+            acceso.removeAttribute('aria-disabled');
             if (!compras.length) {
                 contenedor.textContent = 'No hay compras registradas.';
                 return;

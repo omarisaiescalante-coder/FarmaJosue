@@ -2,7 +2,7 @@
 const config = require('./compras');
 const { randomUUID } = require('node:crypto');
 const { validarEmpaque } = require('./empaques');
-const { limitesFechasLote, fechaValida } = require('./fechas-lote');
+const { limitesFechasLote, fechaValida, erroresFechasLote } = require('./fechas-lote');
 
 async function autorizar(db, sesion) {
     if (!sesion) throw new Error('Iniciá sesión para continuar.');
@@ -68,7 +68,7 @@ async function guardar(db, sesion, datos) {
     if (!/^\d{4}-\d{4}$/.test(telefono)) throw new Error('Usá el formato de teléfono 9999-9999.');
     if (correo.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) throw new Error('Correo inválido.');
     const fecha = String(datos.fecha_compra || '');
-    const { hoy: fechaHoy, fabricacionMin, vencimientoMin } = limitesFechasLote();
+    const { hoy: fechaHoy } = limitesFechasLote();
     const fechaParseada = new Date(`${fecha}T12:00:00Z`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !Number.isFinite(fechaParseada.getTime()) ||
         fechaParseada.toISOString().slice(0, 10) !== fecha || fecha > fechaHoy)
@@ -86,22 +86,15 @@ async function guardar(db, sesion, datos) {
         if (!Number.isSafeInteger(cantidadStock) || cantidadStock < 1 || cantidadStock > 2147483647)
             throw new Error('La cantidad excede el inventario permitido.');
         const fabricacion = String(lote.fecha_fabricacion || '');
-        const fechaFabricacion = new Date(`${fabricacion}T12:00:00Z`);
-        if ((lote.presentacion_ingreso || fabricacion) &&
-            (!/^\d{4}-\d{2}-\d{2}$/.test(fabricacion) || !Number.isFinite(fechaFabricacion.getTime()) ||
-             fechaFabricacion.toISOString().slice(0, 10) !== fabricacion || fabricacion > fecha || fabricacion >= String(lote.fecha_vencimiento)))
-            throw new Error('Revisá la fecha de fabricación: debe ser anterior al vencimiento y no posterior a la compra.');
-        if (fabricacion && fabricacion < fabricacionMin)
-            throw new Error('La fecha de fabricación debe estar dentro de los últimos dos meses.');
         const vencimiento = String(lote.fecha_vencimiento || '');
-        const fechaVencimiento = new Date(`${vencimiento}T12:00:00Z`);
+        const errores = erroresFechasLote({
+            ...lote, fecha_fabricacion: fabricacion, fecha_vencimiento: vencimiento,
+        }, fechaHoy);
+        if (errores.length) throw new Error(errores[0]);
         if (!Number.isSafeInteger(medicamento) || medicamento < 1) throw new Error('Seleccioná el medicamento de cada lote.');
         if (!Number.isSafeInteger(cantidad) || cantidad < 1 || cantidad > 2147483647) throw new Error('La cantidad debe ser un número entero positivo.');
         if (!numero || numero.length > 50 || numeros.has(numero.toLowerCase())) throw new Error('Revisá los números de lote: no pueden estar vacíos ni repetidos.');
         numeros.add(numero.toLowerCase());
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(vencimiento) || !Number.isFinite(fechaVencimiento.getTime()) ||
-            fechaVencimiento.toISOString().slice(0, 10) !== vencimiento || vencimiento < vencimientoMin)
-            throw new Error('El vencimiento de cada lote debe ser al menos un año a partir de hoy.');
         if (!/^\d+(\.\d{1,2})?$/.test(String(lote.precio)) || Number(lote.precio) > 99999999.99)
             throw new Error('Revisá el precio unitario de cada lote.');
         const precioCentavos = Math.round(Number(lote.precio) * 100);
