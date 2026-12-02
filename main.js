@@ -1,7 +1,8 @@
 // Importa Electron, la base de datos y las funciones de acceso.
 const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('node:path');
-const db = require('./database');
+const modoDemo = process.argv.includes('--demo');
+let db = modoDemo ? null : require('./database');
 const { autenticar } = require('./auth');
 const usuarios = require('./usuarios');
 const compras = require('./compras-servicio');
@@ -236,6 +237,7 @@ function crearVentana() {
         webPreferences: {
 
             preload: path.join(__dirname, 'puente.js'),
+            ...(modoDemo ? { partition: 'farmacia-demo', additionalArguments: ['--farmacia-demo'] } : {}),
 
             nodeIntegration: false,
 
@@ -256,7 +258,18 @@ function crearVentana() {
 
 
 // Inicia la ventana cuando Electron esta listo.
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+
+    if (modoDemo) {
+        try {
+            db = await require('./farmacia-demo').crearFarmaciaDemo();
+        } catch (error) {
+            console.error('Error al preparar la demostración:', error);
+            dialog.showErrorBox('FarmaJosué Demo', 'No se pudieron preparar los datos de demostración.');
+            app.quit();
+            return;
+        }
+    }
 
     crearVentana();
 
@@ -268,6 +281,8 @@ app.whenReady().then(() => {
     });
 
 });
+
+if (modoDemo) app.once('will-quit', () => db?.cerrar());
 
 
 // Cierra el programa al cerrar todas las ventanas.

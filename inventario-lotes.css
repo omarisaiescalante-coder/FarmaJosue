@@ -1,6 +1,6 @@
 ﻿/* Modal nativo: teclado, foco y fondo bloqueado sin depender del JS de Bootstrap. */
-.inventario-lotes { width: min(1200px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 0; border-radius: 20px; background: #fff; color: #183c32; box-shadow: 0 24px 80px #102e3540; }
-.inventario-lotes::backdrop { background: #102c3bb3; }
+.inventario-lotes { width: min(1200px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 0; border-radius: 20px; background: #fff; color: #183c32; box-shadow: 0 24px 80px #14253140; }
+.inventario-lotes::backdrop { background: #142837b3; }
 .inventario-lotes[open] { display: flex; flex-direction: column; overflow: hidden; }
 .inventario-lotes > .inventario-cabecera { flex: none; }
 .inventario-lotes > .inventario-contenido { min-height: 0; max-height: none; overscroll-behavior: contain; }
@@ -17,56 +17,56 @@
 .inventario-acordeon { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .25s ease, visibility .25s; }
 .inventario-acordeon.abierto { grid-template-rows: 1fr; visibility: visible; }
 .inventario-acordeon > div { min-height: 0; overflow: hidden; }
-.inventario-medicamentos { margin: .75rem; padding: 1rem; background: linear-gradient(110deg, #dce9ff, #f3f7ff); border-left: 4px solid #2459a6; border-radius: 12px; }
-.inventario-medicamentos h3 { font-size: 1rem; color: #15516c; margin: 0 0 .75rem; }
+.inventario-medicamentos { margin: .75rem; padding: 1rem; background: linear-gradient(110deg, #e0f0fb, #f4fafe); border-left: 4px solid #316e99; border-radius: 12px; }
+.inventario-medicamentos h3 { font-size: 1rem; color: #1e4663; margin: 0 0 .75rem; }
 .inventario-medicamentos table { font-size: .85rem; background: white; }
-.inventario-medicamentos thead { background: #d3e8f2; color: #15516c; }
+.inventario-medicamentos thead { background: #d6e5ef; color: #1e4663; }
 .inventario-estado { padding: 2rem; text-align: center; }
-.inventario-existencias { margin: .75rem 0 0; color: #15516c; }
+.inventario-existencias { margin: .75rem 0 0; color: #1e4663; }
 .inventario-tarjetero { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: start; gap: 12px; }
-.inventario-lote-card { min-width: 0; padding: 14px; border: 1px solid #d6e0f0; border-left: 4px solid #2f5fd0; border-radius: 12px; background: #fff; color: #15305a; }
+.inventario-lote-card { min-width: 0; padding: 14px; border: 1px solid #d9e5ed; border-left: 4px solid #3f8ac0; border-radius: 12px; background: #fff; color: #1c3c53; }
 .inventario-lote-card h3 { margin: 0 0 4px; font-size: 1rem; overflow-wrap: anywhere; }
-.inventario-card-numero { color: #6a7d9c; margin: 0 0 12px; font-size: .8rem; overflow-wrap: anywhere; }
+.inventario-card-numero { color: #6f8697; margin: 0 0 12px; font-size: .8rem; overflow-wrap: anywhere; }
 .inventario-card-datos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px 10px; margin-bottom: 0; font-size: .8rem; line-height: 1.4; }
-.inventario-card-datos dt { color: #6a7d9c; font-weight: 600; }
+.inventario-card-datos dt { color: #6f8697; font-weight: 600; }
 .inventario-card-datos dd { margin: 0; overflow-wrap: anywhere; }
 .inventario-lote-card h4 { font-size: .82rem; margin: 12px 0 8px; }
 .inventario-card-precios { display: grid; gap: 5px; }
-.inventario-card-precios > div { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 7px 8px; background: #eaf0fd; border-radius: 6px; font-size: .78rem; color: #2349a8; }
+.inventario-card-precios > div { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 7px 8px; background: #ecf5fb; border-radius: 6px; font-size: .78rem; color: #306e9b; }
 .inventario-card-precios strong { margin-right: auto; }
 .inventario-card-total { margin: 10px 0 0; font-weight: 700; font-size: .82rem; }
-.inventario-lista-contexto { margin: 0 0 .75rem; color: #465e78; overflow-wrap: anywhere; }
-.inventario-lista { border: 1px solid #d6e0f0; border-radius: 12px; }
+.inventario-lista-contexto { margin: 0 0 .75rem; color: #4b6273; overflow-wrap: anywhere; }
+.inventario-lista { border: 1px solid #d9e5ed; border-radius: 12px; }
 .inventario-lista-lote { padding: 0; border: 0; border-radius: 0; background: transparent; }
-.inventario-lista-lote + .inventario-lista-lote { border-top: 1px solid #d6e0f0; }
+.inventario-lista-lote + .inventario-lista-lote { border-top: 1px solid #d9e5ed; }
 .inventario-lista-columnas { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.35fr) minmax(0, 1fr) 8rem; align-items: center; gap: .75rem; padding: .65rem 1rem; }
-.inventario-lista-encabezado { background: #f2f6fb; color: #465e78; border-radius: 11px 11px 0 0; font-size: .8rem; font-weight: 600; }
+.inventario-lista-encabezado { background: #f3f7fa; color: #4b6273; border-radius: 11px 11px 0 0; font-size: .8rem; font-weight: 600; }
 .inventario-lista-fila { cursor: pointer; list-style: none; font-size: .9rem; overflow-wrap: anywhere; }
 .inventario-lista-fila::-webkit-details-marker { display: none; }
-.inventario-lista-fila:hover, .inventario-lista-lote[open] > summary { background: #f5f8fc; }
-.inventario-lista-fila:focus-visible { outline: 2px solid #2463a2; outline-offset: -2px; }
+.inventario-lista-fila:hover, .inventario-lista-lote[open] > summary { background: #f6f9fb; }
+.inventario-lista-fila:focus-visible { outline: 2px solid #316b95; outline-offset: -2px; }
 .inventario-lista-medicamento, .inventario-lista-valor { display: grid; gap: 2px; }
 .inventario-lista-medicamento .inventario-card-numero { margin: 0; }
 .inventario-lista-etiqueta { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.inventario-lista-abrir, .inventario-lista-cerrar { color: #2459a6; font-size: .82rem; font-weight: 600; justify-self: end; }
+.inventario-lista-abrir, .inventario-lista-cerrar { color: #316e99; font-size: .82rem; font-weight: 600; justify-self: end; }
 .inventario-lista-abrir::after { content: ' ⌄'; }
 .inventario-lista-lote:not([open]) .inventario-lista-cerrar,
 .inventario-lista-lote[open] .inventario-lista-abrir { display: none; }
-.inventario-lista-detalle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.25rem; padding: 1rem; border-top: 1px solid #d6e0f0; background: #f9fbfe; }
+.inventario-lista-detalle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.25rem; padding: 1rem; border-top: 1px solid #d9e5ed; background: #fafcfe; }
 .inventario-lista-detalle h4 { margin-top: 0; }
 @media (max-width: 700px) {
     .inventario-lista-encabezado { display: none; }
     .inventario-lista-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
     .inventario-lista-medicamento, .inventario-lista-abrir, .inventario-lista-cerrar { grid-column: 1 / -1; justify-self: start; }
-    .inventario-lista-etiqueta { position: static; inline-size: auto; block-size: auto; clip-path: none; color: #465e78; font-size: .8rem; }
+    .inventario-lista-etiqueta { position: static; inline-size: auto; block-size: auto; clip-path: none; color: #4b6273; font-size: .8rem; }
     .inventario-lista-detalle { grid-template-columns: minmax(0, 1fr); }
 }
 .inventario-editor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px; }
-.inventario-editor-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; font-size: .75rem; color: #6a7d9c; }
+.inventario-editor-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; font-size: .75rem; color: #6f8697; }
 .inventario-editor-campo[hidden] { display: none; }
 .inventario-editor-campo:has([name="nombre"]), .inventario-editor-campo:has([name="razon_edicion"]), .inventario-editor-campo:has([name="fecha_edicion"]) { grid-column: 1 / -1; }
-body[data-module="compras"] .inventario-editor .form-control, body[data-module="compras"] .inventario-editor .form-select { width: 100%; min-height: 32px; padding: 5px 7px; font-size: .8rem; border: 1px solid #c9d8eb; border-radius: 6px; color: #15305a; }
-.inventario-editor .form-control[readonly], .inventario-editor .form-select:disabled { background: #f5f8fc; opacity: 1; color: #3d5278; }
+body[data-module="compras"] .inventario-editor .form-control, body[data-module="compras"] .inventario-editor .form-select { width: 100%; min-height: 32px; padding: 5px 7px; font-size: .8rem; border: 1px solid #ccdce8; border-radius: 6px; color: #1c3c53; }
+.inventario-editor .form-control[readonly], .inventario-editor .form-select:disabled { background: #f6f9fb; opacity: 1; color: #435e72; }
 body[data-module="compras"] .inventario-editor select[name="fecha_edicion"] { padding-right: 28px; }
 .inventario-editor-acciones { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .inventario-editor-mensaje { grid-column: 1 / -1; margin: 0; font-size: .8rem; color: #a52a2a; }
@@ -90,21 +90,21 @@ body[data-module="compras"] .inventario-editor select[name="fecha_edicion"] { pa
     display: flex;
     flex-wrap: wrap;
     column-gap: clamp(1rem, 3vw, 2rem);
-    border-bottom: 1px solid #d5e0ec;
+    border-bottom: 1px solid #d7e2ea;
     flex: 1 1 auto;
 }
 .compras-accesos a {
     border-bottom: 3px solid transparent;
     padding: .7rem .15rem .6rem;
-    color: #465e78;
+    color: #4b6273;
     text-decoration: none;
     font-weight: 600;
 }
-.compras-accesos a:hover { color: #153d67; border-color: #afc6df; }
-.compras-accesos a[aria-current="page"] { color: #153d67; border-color: #2463a2; }
+.compras-accesos a:hover { color: #1d435f; border-color: #b4cada; }
+.compras-accesos a[aria-current="page"] { color: #1d435f; border-color: #316b95; }
 .compras-accesos a[aria-disabled="true"] { opacity: .55; cursor: default; }
-.inventario-tabla .inventario-lote-destacado > td { background: #e6efff; border-bottom-color: #a7bfe5; }
-.inventario-tabla .inventario-lote-destacado > td:first-child { box-shadow: inset 4px 0 #2459a6; font-weight: 700; }
+.inventario-tabla .inventario-lote-destacado > td { background: #e9f4fd; border-bottom-color: #adcadf; }
+.inventario-tabla .inventario-lote-destacado > td:first-child { box-shadow: inset 4px 0 #316e99; font-weight: 700; }
 #vistaInventarioCompras[hidden], #vistaRegistroCompras[hidden] { display: none !important; }
 .compras-barra-superior button[hidden] { display: none; }
 @media (max-width: 600px) {
@@ -121,6 +121,6 @@ body[data-module="compras"] .inventario-editor select[name="fecha_edicion"] { pa
 }
 
 /* En modo página el componente ocupa el área principal, sin backdrop ni altura limitada. */
-.inventario-lotes-pagina { width: 100%; background: #fff; border-radius: 20px; box-shadow: 0 8px 28px #102e3512; }
+.inventario-lotes-pagina { width: 100%; background: #fff; border-radius: 20px; box-shadow: 0 8px 28px #14253112; }
 .inventario-lotes-pagina[hidden] { display: none !important; }
 .inventario-lotes-pagina .inventario-contenido { max-height: none; }

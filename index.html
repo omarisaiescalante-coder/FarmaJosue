@@ -18,19 +18,29 @@
     <body>
         <!-- Pantalla de acceso: visible mientras no hay una sesión recuperada. -->
         <main id="login" class="login-layout">
-            <div class="login-decoracion" aria-hidden="true"><span>✚</span><span>✚</span><span>✚</span></div>
+            <div class="login-superficie">
             <aside class="login-presentacion" aria-label="Farmacia Josué">
-                <div class="login-marca">FARMACIA JOSUÉ</div>
-                <p class="etiqueta">GESTIÓN FARMACÉUTICA</p>
-                <h2>Salud, servicio y confianza</h2>
-                <p>Organizá tus medicamentos, compras y ventas con una experiencia sencilla y clara.</p>
+                <div class="login-marca">
+                    <span class="login-bienvenida">Bienvenido al sistema</span>
+                    <span>Farmacia Josué</span>
+                </div>
+                <div class="login-identidad">
+                    <img src="assets/logo-farmajosue.png" alt="Logo de Farmacia Josué" width="1024" height="1024">
+                    <ul class="login-modulos" aria-label="Módulos de la farmacia">
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.5 10h11l2-7H6"/><circle cx="9" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg>Ventas</li>
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4v10l-8 4-8-4V7l8-4Zm-8 4 8 4 8-4m-8 4v10"/></svg>Compras</li>
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg>Inventario</li>
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16m-11 4h1m4 0h1"/></svg>Lotes</li>
+                    </ul>
+                </div>
             </aside>
             <div class="login-acceso">
             <section class="login-card" aria-labelledby="login-titulo">
-                <div class="login-titulo-marca"><img class="logo-login" src="assets/logo-farmajosue.png" alt="Logo de Farmacia Josué"><h1 id="login-titulo">Bienvenido</h1></div>
-                <p class="subtitulo">Iniciá sesión para acceder al sistema.</p>
+                <h1 id="login-titulo">Iniciar sesión</h1>
+                <p class="subtitulo">Ingresa tus credenciales para acceder al sistema.</p>
                 <!-- Formulario de credenciales; renderer.js procesa su envío. -->
                 <form id="login-form">
+                    <p id="acceso-demo" hidden>Modo demo · Usuario <strong>demo</strong> · Contraseña <strong>Demo1234</strong></p>
                     <!-- Nombre de usuario con autocompletado y validación de campo obligatorio. -->
                     <label for="usuario">Usuario</label>
                     <input
@@ -60,7 +70,7 @@
                     <button class="principal" type="submit">Iniciar sesión</button>
                 </form>
             </section>
-            <p class="pie">Farmacia Josué · Sistema de gestión</p>
+            </div>
             </div>
         </main>
 
@@ -77,21 +87,29 @@
                     </div>
                     <div class="ventas-resumen-grid">
                     <article class="tarjeta-total-ventas tarjeta-ventas-dia" aria-labelledby="ventas-dia-titulo">
-                        <div class="total-ventas-cabecera"><span class="total-ventas-icono" aria-hidden="true">☀</span><h2 id="ventas-dia-titulo">Ventas diarias</h2></div>
+                        <div class="total-ventas-cabecera"><span class="total-ventas-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 10h11l2-7H6"/><circle cx="9" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg></span><h2 id="ventas-dia-titulo">Ventas diarias</h2></div>
                         <div aria-live="polite" role="status"><strong id="dashboard-ventas-dia">Cargando…</strong><p id="dashboard-ventas-dia-mensaje">Consultando las ventas de hoy</p></div>
                     </article>
-                    <article class="tarjeta-ventas-semana" aria-labelledby="ventas-semana-titulo">
-                        <div class="total-ventas-cabecera"><span class="total-ventas-icono" aria-hidden="true">▥</span><h2 id="ventas-semana-titulo">Ventas semanales</h2></div>
-                        <p class="semana-periodo">Últimos 7 días · Incluye hoy</p>
+                    <article class="tarjeta-total-ventas tarjeta-ventas-semana" aria-labelledby="ventas-semana-titulo">
+                        <div class="total-ventas-cabecera"><span class="total-ventas-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16m-11 4h1m4 0h1"/></svg></span><h2 id="ventas-semana-titulo">Ventas semanales</h2></div>
                         <strong id="ventas-semana-total">Cargando…</strong>
                         <p id="ventas-semana-mensaje" role="status" aria-live="polite"></p>
-                        <div id="ventas-semana-grafico" class="semana-grafico" aria-label="Ventas diarias de la semana"></div>
-                        <p class="semana-periodo">Un anillo por día. Su longitud compara el monto con el día de mayor venta.</p>
                     </article>
                     <article class="tarjeta-total-ventas tarjeta-ventas-historicas" aria-labelledby="total-ventas-titulo">
-                        <div class="total-ventas-cabecera"><span class="total-ventas-icono" aria-hidden="true">↗</span><h2 id="total-ventas-titulo">Total de ventas</h2></div>
+                        <div class="total-ventas-cabecera"><span class="total-ventas-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20v-5m7 5V9m7 11V4"/></svg></span><h2 id="total-ventas-titulo">Total de ventas</h2></div>
                         <div aria-live="polite" role="status"><strong id="dashboard-total-ventas">Cargando…</strong><p id="dashboard-ventas-mensaje">Consultando ventas registradas</p></div>
                     </article>
+                    </div>
+                    <div class="dashboard-detalle">
+                        <section class="dashboard-bloque" id="resumen-ventas-panel" aria-labelledby="resumen-ventas-titulo">
+                            <header><h2 id="resumen-ventas-titulo">Resumen de ventas</h2><select id="ventas-periodo" aria-label="Período del resumen de ventas"><option value="7">Últimos 7 días</option><option value="3">Últimos 3 días</option></select></header>
+                            <div id="ventas-semana-grafico" class="semana-grafico"></div>
+                        </section>
+                        <section class="dashboard-bloque" aria-labelledby="stock-critico-titulo">
+                            <header><h2 id="stock-critico-titulo">Stock crítico</h2><a href="medicamentos.html">Ver inventario <span aria-hidden="true">→</span></a></header>
+                            <table><thead><tr><th scope="col">Medicamento</th><th scope="col">Stock</th></tr></thead><tbody id="stock-critico-filas"></tbody></table>
+                            <p id="stock-critico-estado" role="status"></p>
+                        </section>
                     </div>
                     </div>
                 </section>

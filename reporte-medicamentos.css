@@ -7,18 +7,18 @@
     box-sizing: border-box;
     width: 100%;
     min-height: 44px;
-    border: 1px solid #b8cbe0;
+    border: 1px solid #bccfdc;
     border-radius: .55rem;
     padding: .45rem .65rem;
     background: #fff;
-    color: #203b56;
+    color: #253f51;
 }
 
 #reporte-vencimientos :is(#consultar-vencimientos, #imprimir-vencimientos, #pdf-vencimientos) {
-    border: 1px solid #315d8e;
+    border: 1px solid #3a6685;
     border-radius: .55rem;
     background: #fff;
-    color: #203b56;
+    color: #253f51;
     padding: .5rem 1rem;
 }
 

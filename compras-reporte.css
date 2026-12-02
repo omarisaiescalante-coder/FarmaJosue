@@ -5,14 +5,14 @@
     margin: auto;
     padding: 0;
     overflow: hidden;
-    border: 1px solid #dce7f4;
+    border: 1px solid #deeaf2;
     border-radius: 1.2rem;
     background: #fff;
-    color: #203b56;
-    box-shadow: 0 24px 70px rgb(13 35 64 / 26%);
+    color: #253f51;
+    box-shadow: 0 24px 70px rgb(18 42 59 / 26%);
 }
 .reporte-compras-modal[open] { display: flex; flex-direction: column; }
-.reporte-compras-modal::backdrop { background: rgb(13 27 49 / 52%); }
+.reporte-compras-modal::backdrop { background: rgb(17 33 45 / 52%); }
 .reporte-compras-modal .reporte-compras-filtros {
     grid-template-columns: repeat(2, minmax(0, 1.1fr)) repeat(2, minmax(0, 1fr)) auto;
 }
@@ -22,16 +22,16 @@
 .reporte-compras-titulo h2 { font-size: 24px; margin: 10px 0; }
 .reporte-compras-titulo p { margin: 6px 0; }
 .reporte-compras-bloque { margin: 0 0 24px; }
-.reporte-compras-bloque h3 { margin: 0; padding: 12px; background: #d6e0ed; color: #203b56; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.reporte-compras-bloque h3 { margin: 0; padding: 12px; background: #d8e3eb; color: #253f51; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .reporte-compras-tabla-contenedor { overflow-x: auto; }
 .reporte-compras-modal table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 13px; }
 .reporte-compras-bloque table { min-width: 800px; }
-.reporte-compras-modal th, .reporte-compras-modal td { border: 1px solid #ccd6e3; padding: 11px 10px; vertical-align: top; overflow-wrap: anywhere; }
-.reporte-compras-modal thead th { background: #315d8e; color: white; text-align: left; }
-.reporte-compras-modal tbody tr:nth-child(even) { background: #f2f5f9; }
+.reporte-compras-modal th, .reporte-compras-modal td { border: 1px solid #ced9e1; padding: 11px 10px; vertical-align: top; overflow-wrap: anywhere; }
+.reporte-compras-modal thead th { background: #3a6685; color: white; text-align: left; }
+.reporte-compras-modal tbody tr:nth-child(even) { background: #f3f6f8; }
 .reporte-compras-numero { text-align: right; font-variant-numeric: tabular-nums; }
-.reporte-compras-modal tfoot th, .reporte-compras-modal tfoot td { background: #e6edf5; font-weight: 700; }
-.reporte-compras-modal .reporte-compras-total { background: #203f64; color: #fff; font-size: 16px; }
+.reporte-compras-modal tfoot th, .reporte-compras-modal tfoot td { background: #e8eff4; font-weight: 700; }
+.reporte-compras-modal .reporte-compras-total { background: #27475d; color: #fff; font-size: 16px; }
 .reporte-compras-total th { text-align: left; width: 76%; }
 .reporte-compras-solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 760px) {
@@ -44,7 +44,7 @@
     @page { size: A4 landscape; margin: 12mm; }
     body:is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) > :not(.reporte-compras-modal) { display: none !important; }
     body:is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) { background: white !important; margin: 0; padding: 0; }
-    body:is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) .reporte-compras-modal { display: block !important; position: static; width: 100%; max-width: none; height: auto; max-height: none; overflow: visible; border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; color: #182c40; }
+    body:is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) .reporte-compras-modal { display: block !important; position: static; width: 100%; max-width: none; height: auto; max-height: none; overflow: visible; border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; color: #1c2f3c; }
     :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) .reporte-compras-controles { display: none; }
     :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) .reporte-ventas-cuerpo { overflow: visible; padding: 0; }
     :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) .reporte-compras-tabla-contenedor { overflow: visible; }

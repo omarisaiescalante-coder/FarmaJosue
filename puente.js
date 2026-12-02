@@ -10,6 +10,7 @@ async function solicitarProveedor(operacion, datos) {
 
 // Expone window.farmacia: las pantallas solo pueden solicitar estas operaciones.
 contextBridge.exposeInMainWorld('farmacia', {
+    esDemo: globalThis.process?.argv.includes('--farmacia-demo') ?? false,
     // Envía usuario y contraseña al proceso principal para verificar el acceso.
     iniciarSesion: (usuario, contrasena) =>
         ipcRenderer.invoke('login', usuario, contrasena),

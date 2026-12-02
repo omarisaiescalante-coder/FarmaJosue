@@ -3,15 +3,15 @@ body[data-module="compras"] main.container-fluid { max-width: 1180px; margin-inl
 .compras-area-trabajo { overflow: visible; }
 .compras-layout { grid-template-columns: minmax(0, 1fr); min-width: 0; min-height: 0; gap: 28px; }
 .compras-layout > .compras-encabezado { overflow: visible; }
-.compras-encabezado { background: transparent; color: #243c50; border: 0; border-radius: 0; padding: 0; box-shadow: none; gap: 20px; }
+.compras-encabezado { background: transparent; color: #283d4c; border: 0; border-radius: 0; padding: 0; box-shadow: none; gap: 20px; }
 #comprasEncabezado { grid-template-columns: 1fr 1fr 1.8fr 1fr; align-items: start; }
 #comprasEncabezado::before { content: 'Información de compra'; grid-column: 1 / -1; display: block; padding-bottom: 14px; border-bottom: 1px solid #dce5e1; color: #435b50; font-size: 13px; font-weight: 650; letter-spacing: .8px; text-transform: uppercase; }
 .compras-encabezado::after { display: none; }
 .compras-encabezado-campo + .compras-encabezado-campo { border: 0; padding-top: 0; }
 .compras-encabezado .form-label, .compras-resumen-tarjeta .form-label { color: #61736e; font-size: 12px; font-weight: 600; }
 .compras-dato-lectura { color: #203d35; font-size: 16px; padding-top: 7px; }
-.compras-encabezado .form-control, .compras-encabezado .form-select { color: #243c50; color-scheme: light; background-color: #f8faf9; border: 1px solid #dce5e1; border-radius: 8px; min-height: 42px; }
-.compras-encabezado option { color: #243c50; background: white; }
+.compras-encabezado .form-control, .compras-encabezado .form-select { color: #283d4c; color-scheme: light; background-color: #f8faf9; border: 1px solid #dce5e1; border-radius: 8px; min-height: 42px; }
+.compras-encabezado option { color: #283d4c; background: white; }
 .compras-encabezado :focus-visible { outline-color: #198754; }
 body[data-module="compras"] .compras-formulario { height: auto; padding: 0 !important; background: transparent; box-shadow: none !important; }
 .compras-formulario #recordForm { overflow: visible; padding: 0; scrollbar-gutter: auto; }
@@ -57,12 +57,12 @@ body[data-module="compras"] .lote-total-compra { border: 0; border-radius: 0; ba
 
 /* Identidad azul y campos abiertos sobre una superficie blanca. */
 body[data-module="compras"] {
-    --azul: #143d66;
-    --azul-compras-hover: #0f3052;
-    background: #f5f6f8 !important;
+    --azul: #1c425e;
+    --azul-compras-hover: #16354b;
+    background: #f5f7f8 !important;
 }
 body[data-module="compras"] .compras-layout {
-    --separador-compra: linear-gradient(90deg, var(--azul), #7793af 48%, #143d6600);
+    --separador-compra: linear-gradient(90deg, var(--azul), #7d97a9 48%, #1c425e00);
 }
 body[data-module="compras"] .compras-layout .form-control,
 body[data-module="compras"] .compras-layout .form-select,
@@ -85,7 +85,7 @@ body[data-module="compras"] .compras-layout .form-control:focus,
 body[data-module="compras"] .compras-layout .form-select:focus,
 body[data-module="compras"] .compras-layout #buscarProveedor:focus {
     border-bottom-color: transparent;
-    box-shadow: 0 4px 6px -5px #143d6660;
+    box-shadow: 0 4px 6px -5px #1c425e60;
     outline: none;
 }
 body[data-module="compras"] #comprasEncabezado::before,
@@ -130,7 +130,7 @@ body[data-module="compras"] .compras-layout .form-select {
     background-repeat: no-repeat;
 }
 body[data-module="compras"] .proveedores-opciones button:hover,
-body[data-module="compras"] .proveedores-opciones button:focus { color: var(--azul); background: #dce1e7; }
+body[data-module="compras"] .proveedores-opciones button:focus { color: var(--azul); background: #dde2e6; }
 body[data-module="compras"] #comprasEncabezado::before,
 body[data-module="compras"] .compras-seccion-titulo,
 body[data-module="compras"] .compra-lote,
@@ -166,22 +166,22 @@ body[data-module="compras"] #comprasEncabezado { grid-template-columns: minmax(0
 body[data-module="compras"] #comprasEncabezado::before,
 body[data-module="compras"] .compras-seccion-titulo {
     background-image: none;
-    border-bottom: 1px solid #dfe4e8;
+    border-bottom: 1px solid #e0e4e7;
 }
 body[data-module="compras"] .compras-formulario { padding: 28px !important; min-width: 0; }
 body[data-module="compras"] .compra-lote { background-image: none; border: 0; margin-bottom: 12px; padding-bottom: 0; }
 .compras-lotes-agregados { margin: 0; }
-.compras-lotes-agregados h2 { font-size: 14px; font-weight: 650; color: #143d66; margin: 0 0 14px; }
-.compras-lote-compacto { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) minmax(60px, auto); gap: 12px; padding: 12px 0; border: 0; border-bottom: 1px solid #e3e7eb; border-radius: 0; background: transparent; box-shadow: none; text-align: left; font-size: 13px; color: #344c62; }
-.compras-lote-compacto:hover { background: #edf0f3; }
-.compras-lote-fila { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e3e7eb; }
+.compras-lotes-agregados h2 { font-size: 14px; font-weight: 650; color: #1c425e; margin: 0 0 14px; }
+.compras-lote-compacto { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) minmax(60px, auto); gap: 12px; padding: 12px 0; border: 0; border-bottom: 1px solid #e4e8ea; border-radius: 0; background: transparent; box-shadow: none; text-align: left; font-size: 13px; color: #394e5d; }
+.compras-lote-compacto:hover { background: #eef0f2; }
+.compras-lote-fila { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e4e8ea; }
 .compras-lote-fila .compras-lote-compacto { flex: 1; min-width: 0; border-bottom: 0; }
-body[data-module="compras"] .compras-eliminar-lote { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 32px; width: 32px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #7c8998; }
+body[data-module="compras"] .compras-eliminar-lote { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 32px; width: 32px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #7f8c95; }
 body[data-module="compras"] .compras-eliminar-lote:hover { background: #fff0f0; color: #b63d48; }
 .compras-lote-compacto > span { overflow-wrap: anywhere; }
-.compras-lote-compacto > span + span { border-left: 1px solid #dfe4e8; padding-left: 12px; color: #627386; }
-.compras-lotes-vacio { font-size: 13px; color: #778491; margin: 0; }
-body[data-module="compras"] .compras-pagos { grid-column: 1 / -1; margin-top: 0; padding-top: 28px; border-top: 1px solid #dfe4e8; background-color: white; }
+.compras-lote-compacto > span + span { border-left: 1px solid #e0e4e7; padding-left: 12px; color: #667682; }
+.compras-lotes-vacio { font-size: 13px; color: #7a868e; margin: 0; }
+body[data-module="compras"] .compras-pagos { grid-column: 1 / -1; margin-top: 0; padding-top: 28px; border-top: 1px solid #e0e4e7; background-color: white; }
 @media (max-width: 1000px) {
     body[data-module="compras"] .compras-layout { grid-template-columns: minmax(210px, 250px) minmax(0, 1fr); }
     body[data-module="compras"] #comprasEncabezado,
@@ -201,7 +201,7 @@ body[data-module="compras"] .compras-formulario > .compras-seccion-titulo {
 }
 body[data-module="compras"] .compras-seccion-titulo h2 { color: white; }
 #comprasLotesTitulo { font-size: 19px; text-align: center; }
-body[data-module="compras"] .compras-seccion-titulo p { color: #d6e6ff; }
+body[data-module="compras"] .compras-seccion-titulo p { color: #daedfb; }
 body[data-module="compras"] .compras-pagos > h2 {
     background: var(--fondo-panel-principal);
     color: white;
@@ -222,10 +222,10 @@ body[data-module="compras"] .medicamentos-sugerencias {
     margin: 0;
     padding: 6px;
     overflow-y: auto;
-    border: 1px solid #dbe3ef;
+    border: 1px solid #dde6ed;
     border-radius: 12px;
     background: white;
-    box-shadow: 0 4px 14px #143d6610;
+    box-shadow: 0 4px 14px #1c425e10;
 }
 body[data-module="compras"] .medicamentos-sugerencias button {
     display: flex;
@@ -237,14 +237,14 @@ body[data-module="compras"] .medicamentos-sugerencias button {
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: #143d66;
+    color: #1c425e;
     text-align: left;
     font-size: 13px;
 }
 body[data-module="compras"] .medicamentos-sugerencias button span { overflow-wrap: anywhere; min-width: 0; }
-body[data-module="compras"] .medicamentos-sugerencias small { color: #78879b; flex-shrink: 0; }
+body[data-module="compras"] .medicamentos-sugerencias small { color: #7c8c98; flex-shrink: 0; }
 body[data-module="compras"] .medicamentos-sugerencias button:hover,
-body[data-module="compras"] .medicamentos-sugerencias button[aria-selected="true"] { background: #edf2f7; }
+body[data-module="compras"] .medicamentos-sugerencias button[aria-selected="true"] { background: #eef3f6; }
 body[data-module="compras"] .medicamentos-sugerencias .medicamento-crear { background: #ffc107; color: #342900; }
 body[data-module="compras"] .medicamentos-sugerencias .medicamento-crear:hover,
 body[data-module="compras"] .medicamentos-sugerencias .medicamento-crear[aria-selected="true"] { background: #eab000; }
@@ -254,8 +254,8 @@ body[data-module="compras"] .compras-layout #buscarProveedor {
     min-height: 48px;
     padding-top: 8px;
     padding-bottom: 17px;
-    border: 1px solid #c9d8eb;
-    border-bottom-color: #143d66;
+    border: 1px solid #ccdce8;
+    border-bottom-color: #1c425e;
     border-radius: 10px;
     background-color: #fff;
     padding-left: 12px;
@@ -269,8 +269,8 @@ body[data-module="compras"] .compras-layout .form-select {
 body[data-module="compras"] .compras-layout .form-control:focus,
 body[data-module="compras"] .compras-layout .form-select:focus,
 body[data-module="compras"] .compras-layout #buscarProveedor:focus {
-    border-color: #8aa8cb;
-    border-bottom-color: #143d66;
+    border-color: #91afc4;
+    border-bottom-color: #1c425e;
     box-shadow: none;
 }
 body[data-module="compras"] .compras-layout .compras-pagos .form-select,
@@ -284,13 +284,13 @@ body[data-module="compras"] .compras-layout .compras-pagos .compras-guardar {
 body[data-module="compras"] .compras-layout .compras-pagos .form-select {
     padding-inline: 32px;
     text-align-last: center;
-    color: #143d66;
+    color: #1c425e;
     font-size: 16px;
     font-weight: 600;
     line-height: 1.25;
 }
 body[data-module="compras"] .compras-layout .compras-pagos select[name="estado"] {
-    background-color: #f1f6fd;
+    background-color: #f2f8fc;
 }
 body[data-module="compras"] .compras-pagos .form-select option { text-align-last: start; }
 body[data-module="compras"] .compras-layout .form-label { display: block; margin-bottom: 14px; line-height: 1.5; }
@@ -305,7 +305,7 @@ body[data-module="compras"] .compras-accesos .btn {
     border-radius: 8px;
 }
 body[data-module="compras"] #lotesNuevos + .btn { margin-top: 16px; }
-body[data-module="compras"] .proveedores-opciones { padding: 4px; border-radius: 10px; border-color: #d5dae0; background: #eef0f2; box-shadow: 0 4px 14px #143d6610; }
+body[data-module="compras"] .proveedores-opciones { padding: 4px; border-radius: 10px; border-color: #d6dbdf; background: #eef0f2; box-shadow: 0 4px 14px #1c425e10; }
 body[data-module="compras"] .proveedores-opciones button { border-radius: 6px; padding: 6px 9px; font-size: 12px; line-height: 1.4; }
 body[data-module="compras"] .proveedores-opciones button + button { margin-top: 2px; }
 @supports (appearance: base-select) {
@@ -320,15 +320,15 @@ body[data-module="compras"] .proveedores-opciones button + button { margin-top: 
     body[data-module="compras"] .compras-layout select.form-select::picker(select) {
         margin-top: 6px;
         padding: 6px;
-        border: 1px solid #e0e6ed;
+        border: 1px solid #e1e7ec;
         border-radius: 12px;
         background: white;
-        box-shadow: 0 4px 14px #143d6610;
-        color: #143d66;
+        box-shadow: 0 4px 14px #1c425e10;
+        color: #1c425e;
     }
     body[data-module="compras"] .compras-layout select.form-select option { padding: 9px 12px; border-radius: 8px; }
     body[data-module="compras"] .compras-layout select.form-select option:checked,
-    body[data-module="compras"] .compras-layout select.form-select option:hover { background: #edf2f7; }
+    body[data-module="compras"] .compras-layout select.form-select option:hover { background: #eef3f6; }
 }
 /* Distribución del registro de lotes según el boceto del cuaderno. */
 body[data-module="compras"] .lote-distribucion-cuaderno {
@@ -352,7 +352,7 @@ body[data-module="compras"] .lote-distribucion-cuaderno .form-select { display: 
 .lote-cantidad-cuaderno { grid-column: 1; grid-row: 2; }
 .lote-precio-cuaderno { grid-column: 2; grid-row: 2; }
 .lote-entrada-cuaderno { grid-column: 3; grid-row: 2; }
-.lote-distribucion-cuaderno > .lote-ventas-cuaderno { grid-column: 1 / -1; grid-row: 3; border-top: 1px solid #c8d0da; padding-top: 14px; }
+.lote-distribucion-cuaderno > .lote-ventas-cuaderno { grid-column: 1 / -1; grid-row: 3; border-top: 1px solid #cad2d8; padding-top: 14px; }
 .lote-forma-venta {
     display: grid;
     grid-template-columns: var(--columnas-lote);
@@ -385,9 +385,9 @@ body[data-module="compras"] #vistaRegistroCompras .lote-forma-venta > button { p
     gap: 8px;
     padding: 7px 11px;
     border-radius: 24px;
-    background: #153d67;
+    background: #1d435f;
     color: #fff;
-    box-shadow: 0 3px 10px #102b4940;
+    box-shadow: 0 3px 10px #16304340;
     overflow-wrap: anywhere;
     font-size: 14px;
     line-height: 1.3;
@@ -424,10 +424,10 @@ body[data-module="compras"] .lote-distribucion-cuaderno > [data-total-lote] { gr
     grid-column: 1 / -1;
     grid-row: 6;
     padding: 14px 16px;
-    border: 1px solid #dce4ed;
+    border: 1px solid #dee6eb;
     border-radius: 12px;
-    background: #f4f7fa;
-    color: #203b56;
+    background: #f5f7f9;
+    color: #253f51;
 }
 [data-unidades-lote] h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
 [data-unidades-lote] ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -437,13 +437,13 @@ body[data-module="compras"] .lote-distribucion-cuaderno > [data-total-lote] { gr
     gap: 2px;
     min-width: 82px;
     padding: 7px 12px;
-    border: 1px solid #e0e6ed;
+    border: 1px solid #e1e7ec;
     border-radius: 8px;
     background: #fff;
 }
 [data-unidades-lote] strong { font-size: 20px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 [data-unidades-lote] span,
-[data-unidades-lote] p { color: #4e6073; font-size: 13px; }
+[data-unidades-lote] p { color: #52636f; font-size: 13px; }
 [data-unidades-lote] p { margin: 0; }
 .lote-acciones-cuaderno { grid-column: 1 / -1; grid-row: 7; display: flex; flex-wrap: wrap; gap: 12px; }
 @media (max-width: 560px) {
@@ -452,14 +452,14 @@ body[data-module="compras"] .lote-distribucion-cuaderno > [data-total-lote] { gr
     .lote-forma-venta { gap: 8px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 28px; }
     .lote-fechas-cuaderno { gap: 12px; }
 }
-.compra-confirmacion { box-sizing: border-box; width: min(920px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 24px; border: 1px solid #d7e0ec; border-radius: 14px; color: #203b56; overflow: auto; }
-.compra-confirmacion::backdrop { background: #14283c99; }
+.compra-confirmacion { box-sizing: border-box; width: min(920px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 24px; border: 1px solid #d9e3ea; border-radius: 14px; color: #253f51; overflow: auto; }
+.compra-confirmacion::backdrop { background: #182b3899; }
 .compra-confirmacion h2 { margin: 0 0 16px; font-size: 24px; }
 .compra-confirmacion-tabla { overflow-x: auto; }
 .compra-confirmacion table { width: 100%; min-width: 620px; border-collapse: collapse; }
-.compra-confirmacion th, .compra-confirmacion td { padding: 12px; border: 1px solid #d7e0ec; overflow-wrap: anywhere; }
-.compra-confirmacion thead { background: #315d8e; color: #fff; text-align: left; }
-.compra-confirmacion tfoot { background: #e6edf5; font-weight: 700; }
+.compra-confirmacion th, .compra-confirmacion td { padding: 12px; border: 1px solid #d9e3ea; overflow-wrap: anywhere; }
+.compra-confirmacion thead { background: #3a6685; color: #fff; text-align: left; }
+.compra-confirmacion tfoot { background: #e8eff4; font-weight: 700; }
 .compra-confirmacion-numero { text-align: right; font-variant-numeric: tabular-nums; }
 .compra-confirmacion-pregunta { margin: 20px 0; font-weight: 700; font-size: 18px; }
 .compra-confirmacion-acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }

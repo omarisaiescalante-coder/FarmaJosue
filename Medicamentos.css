@@ -14,20 +14,20 @@
     min-width: 0;
     min-height: 340px;
     padding: 18px 16px 14px 22px;
-    border: 1px solid #d6e0f0;
+    border: 1px solid #d9e5ed;
     border-radius: 16px;
-    background: linear-gradient(90deg, #2f5fd0 5px, transparent 5px),
-        linear-gradient(155deg, #f4f8ff 0, #fff 44%);
-    box-shadow: 0 3px 12px rgb(23 52 89 / 5%);
+    background: linear-gradient(90deg, #3f8ac0 5px, transparent 5px),
+        linear-gradient(155deg, #f5fafe 0, #fff 44%);
+    box-shadow: 0 3px 12px rgb(30 60 82 / 5%);
     transition: border-color .3s ease, box-shadow .3s ease;
 }
 .med-card:hover, .med-card:focus-within, .med-card:has(.med-detalle[open]) {
-    border-color: #2f5fd0;
-    box-shadow: 0 10px 26px rgb(47 95 208 / 15%);
+    border-color: #3f8ac0;
+    box-shadow: 0 10px 26px rgb(63 138 192 / 15%);
 }
-.med-head { padding-bottom: 10px; border-bottom: 1px solid #e6edf8; }
-.med-nombre { margin: 0; color: #15305a; font-size: 1.2rem; line-height: 1.25; overflow-wrap: anywhere; }
-.med-cat { margin: 4px 0 0; color: #526984; font-size: .8rem; overflow-wrap: anywhere; }
+.med-head { padding-bottom: 10px; border-bottom: 1px solid #e8f0f6; }
+.med-nombre { margin: 0; color: #1c3c53; font-size: 1.2rem; line-height: 1.25; overflow-wrap: anywhere; }
+.med-cat { margin: 4px 0 0; color: #576e7f; font-size: .8rem; overflow-wrap: anywhere; }
 
 @media (prefers-reduced-motion: reduce) {
     .med-card { transition: none; }
@@ -38,23 +38,23 @@
     justify-self: start;
     padding: 4px 9px;
     border-radius: 999px;
-    background: #edf6ff;
-    color: #405c78;
+    background: #eff7fd;
+    color: #466072;
     font-size: .83rem;
 }
-.med-existencias strong { color: #173e67; font-variant-numeric: tabular-nums; }
+.med-existencias strong { color: #1f445f; font-variant-numeric: tabular-nums; }
 .med-precios { display: flex; flex-wrap: wrap; gap: 5px; }
 .med-precio {
     padding: 4px 8px;
-    border: 1px solid #e0eaf7;
+    border: 1px solid #e2edf5;
     border-radius: 7px;
-    background: #f6f9fe;
-    color: #23498b;
+    background: #f7fbfd;
+    color: #2d5e81;
     font-size: .79rem;
     font-weight: 700;
 }
-.med-precio small { margin-left: 4px; color: #4d6280; font-weight: 500; }
-.med-sin { margin: 0; color: #536985; font-size: .8rem; }
+.med-precio small { margin-left: 4px; color: #526a7b; font-weight: 500; }
+.med-sin { margin: 0; color: #586f80; font-size: .8rem; }
 
 @supports (interpolate-size: allow-keywords) and selector(::details-content) {
     @media (prefers-reduced-motion: no-preference) {
@@ -79,16 +79,16 @@
     align-items: center;
     gap: 7px;
     padding: 8px 10px;
-    border: 1px solid #dce8f8;
+    border: 1px solid #dfecf5;
     border-radius: 8px;
-    background: #eef4fd;
-    color: #254e92;
+    background: #f0f7fc;
+    color: #306387;
     font-size: .87rem;
     font-weight: 650;
     cursor: pointer;
     list-style: none;
 }
-.med-detalle summary:hover, .med-detalle[open] summary { background: #e5efff; }
+.med-detalle summary:hover, .med-detalle[open] summary { background: #e8f4fc; }
 .med-detalle summary span { justify-self: start; padding: 1px 6px; border-radius: 10px; background: #fff; font-size: .75rem; }
 .med-detalle summary::after {
     content: "";
@@ -103,11 +103,11 @@
     .med-detalle summary::after { transition: transform .2s ease; }
 }
 .med-lista-lotes { display: grid; gap: 7px; margin-top: 7px; }
-.med-lote { min-width: 0; padding: 9px; border: 1px solid #dce6f3; border-radius: 8px; background: #f8fbff; }
+.med-lote { min-width: 0; padding: 9px; border: 1px solid #dee9f1; border-radius: 8px; background: #f9fcfe; }
 .med-lote.lote-vencido { background: #fff4f3; border-color: #f4c7c2; }
-.med-lote-fila { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 8px; color: #15305a; font-size: .83rem; overflow-wrap: anywhere; }
+.med-lote-fila { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 8px; color: #1c3c53; font-size: .83rem; overflow-wrap: anywhere; }
 .med-lote .med-precios { margin-top: 5px; }
-.med-stock { margin-top: 4px; color: #3d5278; font-size: .79rem; }
+.med-stock { margin-top: 4px; color: #435e72; font-size: .79rem; }
 .tiempo { padding: 1px 6px; border-radius: 5px; font-size: .75rem; font-weight: 650; }
 .tiempo-ok { background: #e2f5e8; color: #166534; }
 .tiempo-pronto { background: #fdf0dc; color: #8f4108; }
@@ -117,21 +117,21 @@
     justify-self: start;
     min-height: 0;
     padding: 4px 8px;
-    border: 1px solid #dae5f4;
+    border: 1px solid #dde9f1;
     border-radius: 6px;
     background: transparent;
-    color: #254e92;
+    color: #306387;
     box-shadow: none;
     font-size: .8rem;
 }
-.med-card .med-editar:hover { background: #eef4fd; color: #1c4487; }
+.med-card .med-editar:hover { background: #f0f7fc; color: #27597c; }
 
 /* Receta, lote y semáforo */
 .med-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 4px; }
 .med-sub .med-cat { margin: 0; }
 .med-receta { padding: 2px 8px; border-radius: 6px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
-.receta-con { background: #e8eefc; color: #2349a8; }
-.receta-sin { background: #eef2f7; color: #4a5d7a; }
+.receta-con { background: #eaf3fa; color: #306e9b; }
+.receta-sin { background: #eff3f6; color: #4f6575; }
 .med-existencias { display: inline-flex; align-items: center; gap: 7px; }
 .semaforo { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .semaforo-verde { background: #22a559; }
