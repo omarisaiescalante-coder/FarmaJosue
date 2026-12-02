@@ -89,7 +89,7 @@ async function cargarTotalVentas() {
         document.getElementById('dashboard-ventas-dia-mensaje').textContent = `${hoy.cantidad} ventas completadas · Hoy`;
         ventasPorDia = resultado.datos.semana;
         document.getElementById('ventas-semana-total').textContent = moneda(ventasPorDia.reduce((suma, dia) => suma + dia.total, 0));
-        document.getElementById('ventas-semana-mensaje').textContent = '?ltimos 7 d?as';
+        document.getElementById('ventas-semana-mensaje').textContent = 'Últimos 7 días';
         dibujarVentasSemana();
     } catch (problema) {
         if (consulta !== consultaVentas || !sesionActual) return;
@@ -119,7 +119,7 @@ function dibujarVentasSemana() {
     }
     const svg = elemento('svg', {
         viewBox: '0 0 549 205', role: 'img',
-        'aria-label': 'Ventas completadas por d?a. ' + dias.map(dia => dia.fecha + ': ' + dia.cantidad + ' ventas').join('; '),
+        'aria-label': 'Ventas completadas por día. ' + dias.map(dia => dia.fecha + ': ' + dia.cantidad + ' ventas').join('; '),
     });
     for (let i = 0; i <= 4; i++) {
         const nivel = i * paso;
@@ -169,7 +169,7 @@ async function cargarStockCritico() {
             fila.append(nombre, stock);
             filas.append(fila);
         }
-        estado.textContent = criticos.length ? '' : 'No hay medicamentos con stock cr?tico.';
+        estado.textContent = criticos.length ? '' : 'No hay medicamentos con stock crítico.';
     } catch {
         if (sesionActual === sesion) estado.textContent = 'No se pudo consultar el inventario.';
     }
