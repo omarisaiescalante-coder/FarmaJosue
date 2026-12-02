@@ -1,5 +1,5 @@
 #factura-detalle {
-    width: min(30rem, calc(100% - 2rem));
+    width: min(23rem, calc(100% - 2rem));
     max-height: calc(100% - 2rem);
     padding: 0;
     overflow: hidden;
@@ -14,7 +14,7 @@
 .factura-modal-cabecera, .factura-modal-acciones { padding: .8rem 1rem; background: #f4f8fd; }
 .factura-modal-cabecera { border-bottom: 1px solid #dce7f4; }
 .factura-modal-cabecera h2 { margin: 0; font-size: 1.05rem; }
-.factura-modal-cuerpo { min-height: 0; overflow: auto; padding: 1rem; }
+.factura-modal-cuerpo { min-height: 0; overflow: auto; padding: 1rem; background: #f0f5fa; }
 .factura-modal-cuerpo .factura-documento { margin-inline: auto; }
 .factura-modal-acciones {
     display: flex;
@@ -27,15 +27,15 @@
 
 .factura-documento {
     box-sizing: border-box;
-    width: min(100%, 24rem);
-    padding: 1.3rem 1.15rem;
+    width: min(100%, 80mm);
+    padding: 1.4rem .85rem;
     background: #fff;
     border: 1px solid #dce8e2;
     border-top: 4px solid #16704f;
-    border-radius: .85rem;
+    border-radius: .25rem;
     box-shadow: 0 10px 28px rgb(20 46 34 / 9%);
     color: #182a24;
-    font: .85rem/1.45 "Segoe UI", sans-serif;
+    font: .82rem/1.45 "Segoe UI", sans-serif;
     overflow-wrap: anywhere;
 }
 
@@ -45,10 +45,9 @@
 .factura-cabecera h2 { margin: .16rem 0 .45rem; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 .factura-cabecera p { margin: .3rem 0 0; }
 .factura-tipo { font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
-.factura-no-fiscal { font-size: .75rem; color: #41544a; }
 .factura-datos {
     display: grid;
-    grid-template-columns: minmax(4rem, auto) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: .25rem .65rem;
     margin: .85rem 0 0;
     padding: .75rem 0 0;
@@ -67,15 +66,20 @@
 .factura-articulo:last-child { border-bottom: 0; }
 .factura-articulo-cabecera { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
 .factura-articulo p { margin: .12rem 0; }
+.factura-lotes { margin: .25rem 0 0; padding: 0; list-style: none; font-size: .79rem; }
+.factura-total-letras { margin: .55rem 0 0; text-transform: capitalize; }
 .factura-importes { margin: 0; padding: 0; border: 0; font-variant-numeric: tabular-nums; }
 .factura-datos .factura-total {
     margin-top: .3rem;
-    padding-top: .45rem;
-    border-top: 1px solid #a6b6ad;
+    padding: .45rem .55rem;
+    background: #edf6f1;
     font-size: 1.05rem;
     font-weight: 750;
     color: #126349;
 }
+.factura-importes { grid-template-columns: minmax(0, 1fr) minmax(5.25rem, auto); column-gap: 0; }
+.factura-importes dt.factura-total { border-radius: .35rem 0 0 .35rem; }
+.factura-importes dd.factura-total { border-radius: 0 .35rem .35rem 0; }
 .factura-pie { margin-top: 1rem; padding-top: .65rem; border-top: 1px dashed #a6b6ad; text-align: center; }
 
 @media print {
@@ -96,7 +100,7 @@
         box-shadow: none;
     }
     #factura-detalle::backdrop { background: transparent; }
-    .factura-modal-cuerpo { padding: 0; overflow: visible; }
+    .factura-modal-cuerpo { padding: 0; overflow: visible; background: white; }
     .factura-documento {
         width: min(100%, 72mm);
         margin-inline: auto;
@@ -108,4 +112,5 @@
         font-size: 10pt;
     }
     .factura-cabecera, .factura-datos, .factura-pie { break-inside: avoid; }
+    .factura-datos .factura-total { background: transparent; color: #000; border-top: 1px solid #555; }
 }

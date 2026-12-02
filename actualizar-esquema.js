@@ -60,6 +60,7 @@ async function actualizar(db, { respaldo = true } = {}) {
         ['ventas', 'monto_recibido', 'DECIMAL(10, 2) NULL'], ['ventas', 'cambio', 'DECIMAL(10, 2) DEFAULT 0'],
         ['detalles_venta', 'descuento', 'DECIMAL(10, 2) DEFAULT 0'],
         ['detalles_venta', 'nombre_medicamento', 'VARCHAR(150) NULL'],
+        ['detalles_venta', 'aplica_isv', 'BOOLEAN NULL'],
         ['ventas', 'receta_presentada', 'BOOLEAN NULL'],
         ['lote_ediciones', 'id_usuario', 'INT NULL'],
         ['medicamentos', 'aplica_isv', 'BOOLEAN NOT NULL DEFAULT 1'],

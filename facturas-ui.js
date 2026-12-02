@@ -55,6 +55,7 @@ $('salir').addEventListener('click', async () => { try { await window.farmacia.c
         if (s.error) throw new Error(s.error);
         if (!s.usuario || !['Administrador', 'Cajero'].includes(s.usuario.rol)) { window.location.replace('index.html'); return; }
         setText('sesion-nombre', s.usuario.nombre + ' ' + s.usuario.apellido);
+        setText('sesion-rol', s.usuario.rol);
         await cargar();
         $('pagina-facturas').hidden = false;
         mensaje('');

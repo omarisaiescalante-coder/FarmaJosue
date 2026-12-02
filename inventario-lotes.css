@@ -1,10 +1,12 @@
 ﻿/* Modal nativo: teclado, foco y fondo bloqueado sin depender del JS de Bootstrap. */
 .inventario-lotes { width: min(1200px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 0; border-radius: 20px; background: #fff; color: #183c32; box-shadow: 0 24px 80px #102e3540; }
 .inventario-lotes::backdrop { background: #102c3bb3; }
+.inventario-lotes[open] { display: flex; flex-direction: column; overflow: hidden; }
+.inventario-lotes > .inventario-cabecera { flex: none; }
+.inventario-lotes > .inventario-contenido { min-height: 0; max-height: none; overscroll-behavior: contain; }
 .inventario-cabecera, .inventario-pie { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem; }
 .inventario-cabecera { border-bottom: 1px solid #dce8e3; }
-.inventario-cabecera h2 { margin: 0 0 .35rem; font-size: 1.4rem; }
-.inventario-cabecera p { margin: 0; color: #60786d; }
+.inventario-cabecera h2 { margin: 0; font-size: 1.4rem; }
 .inventario-pie { border-top: 1px solid #dce8e3; justify-content: flex-end; }
 .inventario-contenido { padding: 1rem 1.5rem; overflow: auto; max-height: 65dvh; }
 .inventario-tabla { width: 100%; border-collapse: collapse; font-size: .95rem; }
@@ -33,6 +35,32 @@
 .inventario-card-precios > div { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 7px 8px; background: #eaf0fd; border-radius: 6px; font-size: .78rem; color: #2349a8; }
 .inventario-card-precios strong { margin-right: auto; }
 .inventario-card-total { margin: 10px 0 0; font-weight: 700; font-size: .82rem; }
+.inventario-lista-contexto { margin: 0 0 .75rem; color: #465e78; overflow-wrap: anywhere; }
+.inventario-lista { border: 1px solid #d6e0f0; border-radius: 12px; }
+.inventario-lista-lote { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.inventario-lista-lote + .inventario-lista-lote { border-top: 1px solid #d6e0f0; }
+.inventario-lista-columnas { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.35fr) minmax(0, 1fr) 8rem; align-items: center; gap: .75rem; padding: .65rem 1rem; }
+.inventario-lista-encabezado { background: #f2f6fb; color: #465e78; border-radius: 11px 11px 0 0; font-size: .8rem; font-weight: 600; }
+.inventario-lista-fila { cursor: pointer; list-style: none; font-size: .9rem; overflow-wrap: anywhere; }
+.inventario-lista-fila::-webkit-details-marker { display: none; }
+.inventario-lista-fila:hover, .inventario-lista-lote[open] > summary { background: #f5f8fc; }
+.inventario-lista-fila:focus-visible { outline: 2px solid #2463a2; outline-offset: -2px; }
+.inventario-lista-medicamento, .inventario-lista-valor { display: grid; gap: 2px; }
+.inventario-lista-medicamento .inventario-card-numero { margin: 0; }
+.inventario-lista-etiqueta { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.inventario-lista-abrir, .inventario-lista-cerrar { color: #2459a6; font-size: .82rem; font-weight: 600; justify-self: end; }
+.inventario-lista-abrir::after { content: ' ⌄'; }
+.inventario-lista-lote:not([open]) .inventario-lista-cerrar,
+.inventario-lista-lote[open] .inventario-lista-abrir { display: none; }
+.inventario-lista-detalle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.25rem; padding: 1rem; border-top: 1px solid #d6e0f0; background: #f9fbfe; }
+.inventario-lista-detalle h4 { margin-top: 0; }
+@media (max-width: 700px) {
+    .inventario-lista-encabezado { display: none; }
+    .inventario-lista-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .inventario-lista-medicamento, .inventario-lista-abrir, .inventario-lista-cerrar { grid-column: 1 / -1; justify-self: start; }
+    .inventario-lista-etiqueta { position: static; inline-size: auto; block-size: auto; clip-path: none; color: #465e78; font-size: .8rem; }
+    .inventario-lista-detalle { grid-template-columns: minmax(0, 1fr); }
+}
 .inventario-editor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px; }
 .inventario-editor-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; font-size: .75rem; color: #6a7d9c; }
 .inventario-editor-campo[hidden] { display: none; }

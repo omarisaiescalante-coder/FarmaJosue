@@ -174,6 +174,7 @@ CREATE TABLE detalles_venta (
   id_presentacion INT NULL,
   presentacion VARCHAR(150) NOT NULL,
   nombre_medicamento VARCHAR(150) NULL,
+  aplica_isv BOOLEAN NULL,
   cantidad INT NOT NULL,
   precio_unitario DECIMAL(10, 2) NOT NULL,
   descuento DECIMAL(10, 2) DEFAULT 0,

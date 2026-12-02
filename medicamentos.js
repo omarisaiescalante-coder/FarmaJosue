@@ -203,6 +203,8 @@ $('salir').addEventListener('click', async () => {
         const s = await window.farmacia.obtenerSesion();
         if (s.error) throw new Error(s.error);
         if (!s.usuario) { window.location.replace('index.html'); return; }
+        $('sesion-nombre').textContent = s.usuario.nombre + ' ' + s.usuario.apellido;
+        $('sesion-rol').textContent = s.usuario.rol;
         await cargarMedicamentos();
     } catch (error) { mensaje(error.message); }
 })();

@@ -152,8 +152,9 @@ async function guardar(db, usuario, datos) {
         const numeroFactura = 'FAC-' + String(v.insertId).padStart(6, '0');
         await conn.execute('UPDATE ventas SET numero_factura = ? WHERE id_venta = ?', [numeroFactura, v.insertId]);
         for (const l of lineas) {
-            const [detalle] = await conn.execute(`INSERT INTO detalles_venta (id_venta, id_medicamento, id_presentacion, presentacion, cantidad, precio_unitario, subtotal, nombre_medicamento)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [v.insertId, l.id_medicamento, l.id_presentacion, l.nombre_presentacion, l.cantidad, l.precio_venta, (l.subtotal / 100).toFixed(2), l.nombre]);
+            const rebaja = Math.round(l.subtotal * calculo.porcentajeDescuento / 100);
+            const [detalle] = await conn.execute(`INSERT INTO detalles_venta (id_venta, id_medicamento, id_presentacion, presentacion, cantidad, precio_unitario, subtotal, nombre_medicamento, aplica_isv, descuento)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [v.insertId, l.id_medicamento, l.id_presentacion, l.nombre_presentacion, l.cantidad, l.precio_venta, dinero(l.subtotal), l.nombre, Number(l.aplica_isv) === 1 ? 1 : 0, dinero(rebaja)]);
             let falta = l.unidades;
             const [lotes] = await conn.execute(`SELECT l.id_lote, l.cantidad_disponible FROM lote l
                 JOIN medicamento_presentaciones p ON p.id_presentacion = ? AND p.id_medicamento = l.id_medicamento
@@ -204,7 +205,7 @@ async function factura(db, usuario, id) {
         c.dni AS dni_cliente, CONCAT(u.nombre, ' ', u.apellido) AS vendedor FROM ventas v
         LEFT JOIN clientes c USING (id_cliente) JOIN usuarios u USING (id_usuario) WHERE v.id_venta = ?`, [id]);
     if (!venta) throw new Error('Venta no encontrada.');
-    const [detalle] = await db.execute(`SELECT d.id_detalle_venta, COALESCE(d.nombre_medicamento, m.nombre) AS nombre, d.presentacion AS nombre_presentacion, d.cantidad, d.precio_unitario, d.subtotal
+    const [detalle] = await db.execute(`SELECT d.id_detalle_venta, COALESCE(d.nombre_medicamento, m.nombre) AS nombre, d.presentacion AS nombre_presentacion, d.cantidad, d.precio_unitario, d.subtotal, d.aplica_isv, d.descuento
         FROM detalles_venta d JOIN medicamentos m USING (id_medicamento) WHERE d.id_venta = ? ORDER BY d.id_detalle_venta`, [id]);
     const [lotes] = await db.execute(`SELECT a.id_detalle_venta, l.numero_lote,
         DATE_FORMAT(l.fecha_vencimiento, '%Y-%m-%d') AS vence_lote, a.cantidad_unidades

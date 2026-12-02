@@ -17,7 +17,7 @@
     const titulos = crear('div');
     const titulo = crear('h2', 'Inventario de Lotes');
     titulo.id = 'inventarioTitulo';
-    titulos.append(titulo, crear('p', 'Consulta los datos, precios y existencias de cada lote de esta compra.'));
+    titulos.append(titulo);
     const cerrar = boton('Cerrar');
     cabecera.append(titulos, cerrar);
     const contenido = crear('div', undefined, 'inventario-contenido');
@@ -58,8 +58,13 @@
         tarjeta.append(crear('h4', lote.medicamento));
         const factor = Number(lote.paquetes_por_caja || 1) * Number(lote.unidades_por_blister || 1);
         const disponible = Number(lote.cantidad_disponible || 0);
-        const stocks = [window.textoStockEmpaque(lote)];
-        tarjeta.append(crear('p', `Existencias: ${stocks.join(' / ')}`, 'inventario-card-numero'));
+        const frascoIndividual = lote.tipo_medicamento === 'Frasco' &&
+            Number(lote.unidades_por_paquete || factor) === 1 &&
+            lote.precio_venta == null && lote.precio_venta_contenido == null && lote.precio_venta_unidad != null;
+        const existencias = frascoIndividual
+            ? `${disponible} ${disponible === 1 ? 'frasco disponible' : 'frascos disponibles'}`
+            : `Existencias: ${window.textoStockEmpaque(lote)}`;
+        tarjeta.append(crear('p', existencias, 'inventario-card-numero'));
         const formulario = crear('form', undefined, 'inventario-editor');
         const campos = {};
         let editando = false;
@@ -118,15 +123,25 @@
                 const visible = ['modalidad_venta', 'precio_compra_contenido', 'precio_compra_unidad'].includes(nombre) ? false : nombre === 'paquetes_por_caja' ? !pastilla || individual : nombre === 'unidades_por_blister' ? pastilla && individual
                     : ['precio_compra_contenido', 'precio_venta_contenido'].includes(nombre) ? pastilla && individual
                     : ['precio_compra_unidad', 'precio_venta_unidad'].includes(nombre) ? individual : true;
-                input.parentElement.hidden = !visible;
+                const mostrar = visible && (editando || (
+                    (!nombre.startsWith('precio_venta') || input.value !== '') &&
+                    !(frascoIndividual && nombre === 'paquetes_por_caja')
+                ));
+                input.parentElement.hidden = !mostrar;
                 const editable = editando && visible && nombre !== 'fecha_edicion';
                 input.required = editable && !nombre.startsWith('precio_venta');
                 if (input.tagName === 'SELECT') input.disabled = nombre === 'fecha_edicion' ? editando || !historial.length : !editable;
-                else { input.readOnly = !editable; input.disabled = !visible; }
+                else { input.readOnly = !editable; input.disabled = !mostrar; }
             }
             campos.paquetes_por_caja.previousElementSibling.textContent = pastilla ? 'Blísteres por caja' : 'Unidades por caja';
+            const mostrarFrasco = frascoIndividual && !editando;
+            campos.cantidad.previousElementSibling.textContent = mostrarFrasco ? 'Frascos recibidos'
+                : lote.unidades_por_paquete ? 'Paquetes ingresados' : 'Cantidad de cajas ingresadas';
+            campos.precio.previousElementSibling.textContent = mostrarFrasco ? 'Costo por frasco (L)'
+                : lote.unidades_por_paquete ? 'Compra por paquete (L)' : 'Compra por caja (L)';
             campos.precio_compra_unidad.previousElementSibling.textContent = pastilla ? 'Compra por pastilla (L)' : 'Compra por unidad (L)';
-            campos.precio_venta_unidad.previousElementSibling.textContent = pastilla ? 'Venta por pastilla (L)' : 'Venta por unidad (L)';
+            campos.precio_venta_unidad.previousElementSibling.textContent = mostrarFrasco ? 'Venta por frasco (L)'
+                : pastilla ? 'Venta por pastilla (L)' : 'Venta por unidad (L)';
             editar.hidden = editando; guardar.hidden = cancelar.hidden = !editando;
         };
         campos.tipo_medicamento.onchange = campos.modalidad_venta.onchange = ajustar;
@@ -172,31 +187,51 @@
         ajustar();
         return tarjeta;
     }
-    function renderizarTarjetas(registros) {
-        const resumen = crear('p', `${registros.length} lote(s) de esta compra. Cada tarjeta muestra únicamente los datos de ese lote.`);
-        const tarjetero = crear('div', undefined, 'inventario-tarjetero');
+    function renderizarLista(registros) {
+        const proveedor = lote => lote.laboratorio || lote.compra.nombre_distribuidor;
+        const proveedores = new Set(registros.map(proveedor));
+        const fechas = new Set(registros.map(lote => lote.compra.fecha_compra));
+        const proveedorComun = proveedores.size === 1 && proveedor(registros[0]);
+        const fechaComun = fechas.size === 1 && registros[0].compra.fecha_compra;
+        const contexto = [
+            registros.length === 1 ? '1 lote' : `${registros.length} lotes`,
+            proveedorComun && `Proveedor: ${proveedorComun}`,
+            fechaComun && `Compra: ${fechaComun}`,
+        ];
+        const resumen = crear('p', contexto.filter(Boolean).join(' · '), 'inventario-lista-contexto');
+        const lista = crear('div', undefined, 'inventario-lista');
+        const encabezado = crear('div', undefined, 'inventario-lista-columnas inventario-lista-encabezado');
+        encabezado.setAttribute('aria-hidden', 'true');
+        for (const etiqueta of ['Medicamento y lote', 'Existencias', 'Vencimiento']) encabezado.append(crear('span', etiqueta));
+        lista.append(encabezado);
         for (const lote of registros) {
-            const tarjeta = crear('article', undefined, 'inventario-lote-card');
+            const tarjeta = crear('details', undefined, 'inventario-lote-card inventario-lista-lote');
             tarjeta.dataset.compraId = lote.compra.id_compra;
             tarjeta.dataset.numeroLote = lote.numero_lote;
-            tarjeta.append(crear('h3', lote.medicamento), crear('p', `Lote ${lote.numero_lote}`, 'inventario-card-numero'));
+            const fila = crear('summary', undefined, 'inventario-lista-columnas inventario-lista-fila');
+            const medicamento = crear('span', undefined, 'inventario-lista-medicamento');
+            medicamento.append(crear('strong', lote.medicamento), crear('span', `Lote ${lote.numero_lote}`, 'inventario-card-numero'));
+            const stock = crear('span', undefined, 'inventario-lista-valor');
+            stock.append(crear('span', 'Existencias', 'inventario-lista-etiqueta'), crear('span', window.textoStockEmpaque(lote)));
+            const vencimiento = crear('span', undefined, 'inventario-lista-valor');
+            vencimiento.append(crear('span', 'Vencimiento', 'inventario-lista-etiqueta'), crear('span', lote.fecha_vencimiento ?? '—'));
+            fila.append(medicamento, stock, vencimiento, crear('span', 'Ver detalle', 'inventario-lista-abrir'), crear('span', 'Ocultar detalle', 'inventario-lista-cerrar'));
+            tarjeta.append(fila);
+            const detalle = crear('div', undefined, 'inventario-lista-detalle');
             const datos = crear('dl', undefined, 'inventario-card-datos');
             const agregar = (nombre, valor) => datos.append(crear('dt', nombre), crear('dd', valor ?? '—'));
-            agregar('Proveedor / Laboratorio', lote.laboratorio || lote.compra.nombre_distribuidor);
-            agregar('Fecha de compra', lote.compra.fecha_compra);
+            if (!proveedorComun) agregar('Proveedor / Laboratorio', proveedor(lote));
+            if (!fechaComun) agregar('Fecha de compra', lote.compra.fecha_compra);
             if (lote.tipo_medicamento) agregar('Tipo de medicamento', lote.tipo_medicamento);
             agregar('Formas de venta', [['Caja', lote.precio_venta], ['Blíster', lote.precio_venta_contenido], ['Unidad', lote.precio_venta_unidad]].filter(([, precio]) => precio != null).map(([nombre]) => nombre).join(', ') || 'Sin precios');
             agregar('Estado', lote.estado);
             agregar('Fecha de fabricación', lote.fecha_fabricacion);
-            agregar('Fecha de vencimiento', lote.fecha_vencimiento);
             agregar(lote.unidades_por_paquete ? 'Paquetes recibidos' : lote.presentacion_ingreso === 'Caja' ? 'Cajas recibidas' : 'Cantidad recibida', lote.cantidad_empaques ?? lote.cantidad_inicial);
             const factor = Number(lote.paquetes_por_caja || 1) * Number(lote.unidades_por_blister || 1);
-            const disponible = Number(lote.cantidad_disponible || 0);
-            const stocks = [window.textoStockEmpaque(lote)];
             if (lote.tipo_medicamento === 'Pastilla') agregar('Contenido por caja', `${lote.paquetes_por_caja} blísteres de ${lote.unidades_por_blister} unidades`);
             else agregar('Unidades por caja', lote.paquetes_por_caja);
-            agregar('Existencias de este lote', stocks.join(' / '));
-            tarjeta.append(datos, crear('h4', 'Precios de este lote'));
+            const importes = crear('section');
+            importes.append(crear('h4', 'Precios de este lote'));
             const precios = crear('div', undefined, 'inventario-card-precios');
             const precio = (nombre, compra, venta) => {
                 const fila = crear('div');
@@ -207,17 +242,19 @@
             if (lote.precio_venta != null) precio('Caja', costoCaja, lote.precio_venta);
             if (lote.precio_venta_contenido != null) precio('Blíster', costoCaja / Number(lote.paquetes_por_caja || 1), lote.precio_venta_contenido);
             if (lote.precio_venta_unidad != null) precio('Unidad', costoCaja / factor, lote.precio_venta_unidad);
-            tarjeta.append(precios, crear('p', `Total de compra del lote: ${dinero(lote.costo_total)}`, 'inventario-card-total'));
-            tarjetero.append(tarjeta);
+            importes.append(precios, crear('p', `Total de compra del lote: ${dinero(lote.costo_total)}`, 'inventario-card-total'));
+            detalle.append(datos, importes);
+            tarjeta.append(detalle);
+            lista.append(tarjeta);
         }
-        contenido.replaceChildren(resumen, tarjetero);
+        contenido.replaceChildren(resumen, lista);
     }
     function renderizar(registros, opciones) {
         if (!registros.length) {
             contenido.replaceChildren(crear('p', 'No hay lotes registrados.', 'inventario-estado'));
             return;
         }
-        if (opciones.isModalMode) { renderizarTarjetas(registros); return; }
+        if (opciones.isModalMode) { renderizarLista(registros); return; }
         // El número de lote es único en el esquema actual. La agrupación admite varios medicamentos.
         const grupos = new Map();
         registros.forEach(registro => {

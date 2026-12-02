@@ -71,11 +71,11 @@ app.whenReady().then(async () => {
             await new Promise(r => setTimeout(r, 30));
             assert(document.getElementById('factura-documento').textContent.includes('FAC-000001'), 'No carga factura');
             assert(document.getElementById('factura-documento').textContent.includes('Sin DNI registrado'), 'No admite venta histórica');
-            assert(!document.getElementById('factura-documento').textContent.includes('Lote'), 'La factura muestra lotes');
+            assert(document.getElementById('factura-documento').textContent.includes('Lote L-1 · Vence 01/01/2099'), 'La factura no muestra el lote y el vencimiento');
             document.getElementById('imprimir').click();
             assert(window.impreso, 'No permite imprimir');
         })()`);
-        console.log('Factura sin lotes verificada.');
+        console.log('Factura con trazabilidad de lotes verificada.');
         await cargar('medicamentos.html', ['stock-empaques.js', 'medicamentos.js'], `
             window.farmacia = {
                 obtenerSesion: async () => ({usuario: {id_usuario: 1}}),
