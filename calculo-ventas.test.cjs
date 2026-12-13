@@ -35,14 +35,14 @@ test('verifica si el cliente ya cumplió 60 u 80 años', () => {
         assert.equal(C.edadDesdeFechaNacimiento(dni, `${anio - 1}-11-29`, hoy), null);
     }
 });
-test('calcula descuento, ISV y total', () => {
+test('calcula subtotal, descuento y total sin ISV', () => {
     const lineas = [{ precio: 10000, cantidad: 2, aplicaIsv: true }, { precio: 5000, cantidad: 1, aplicaIsv: false }];
     const sin = C.calcularVenta(lineas, 30);
-    assert.deepEqual([sin.subtotal, sin.descuento, sin.isv, sin.total], [25000, 0, 3000, 28000]);
+    assert.deepEqual([sin.subtotal, sin.descuento, sin.total], [25000, 0, 25000]);
     const tercera = C.calcularVenta(lineas, 65);
-    assert.deepEqual([tercera.descuento, tercera.isv, tercera.total], [6250, 2250, 21000]);
+    assert.deepEqual([tercera.descuento, tercera.total], [6250, 18750]);
     const cuarta = C.calcularVenta(lineas, 85);
-    assert.deepEqual([cuarta.descuento, cuarta.isv, cuarta.total], [7500, 2100, 19600]);
+    assert.deepEqual([cuarta.descuento, cuarta.total], [7500, 17500]);
 });
 test('calcula el cambio y detecta pago insuficiente', () => {
     assert.deepEqual(C.calcularCambio(2300, 5000), { suficiente: true, cambio: 2700, faltante: 0 });

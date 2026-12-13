@@ -53,18 +53,26 @@
         nodo.createTBody();
         return nodo;
     }
-    function tarjetaMedicamento(lote) {
-        const tarjeta = crear('article', undefined, 'inventario-lote-card');
-        tarjeta.append(crear('h4', lote.medicamento));
-        const factor = Number(lote.paquetes_por_caja || 1) * Number(lote.unidades_por_blister || 1);
+    function textoExistencias(lote) {
         const disponible = Number(lote.cantidad_disponible || 0);
-        const frascoIndividual = lote.tipo_medicamento === 'Frasco' &&
-            Number(lote.unidades_por_paquete || factor) === 1 &&
-            lote.precio_venta == null && lote.precio_venta_contenido == null && lote.precio_venta_unidad != null;
-        const existencias = frascoIndividual
+        if (disponible <= 0) return 'Sin existencias';
+        return esFrascoIndividual(lote)
             ? `${disponible} ${disponible === 1 ? 'frasco disponible' : 'frascos disponibles'}`
             : `Existencias: ${window.textoStockEmpaque(lote)}`;
-        tarjeta.append(crear('p', existencias, 'inventario-card-numero'));
+    }
+    function esFrascoIndividual(lote) {
+        const factor = Number(lote.paquetes_por_caja || 1) * Number(lote.unidades_por_blister || 1);
+        return lote.tipo_medicamento === 'Frasco' &&
+            Number(lote.unidades_por_paquete || factor) === 1 &&
+            lote.precio_venta == null && lote.precio_venta_contenido == null && lote.precio_venta_unidad != null;
+    }
+    function tarjetaMedicamento(lote, refrescarExistencias) {
+        const tarjeta = crear('article', undefined, 'inventario-lote-card');
+        tarjeta.append(crear('h4', lote.medicamento));
+        const frascoIndividual = esFrascoIndividual(lote);
+        const existencias = crear('p', textoExistencias(lote), 'inventario-card-numero');
+        existencias.dataset.stockLote = lote.id_lote;
+        tarjeta.append(existencias);
         const formulario = crear('form', undefined, 'inventario-editor');
         const campos = {};
         let editando = false;
@@ -145,8 +153,14 @@
             editar.hidden = editando; guardar.hidden = cancelar.hidden = !editando;
         };
         campos.tipo_medicamento.onchange = campos.modalidad_venta.onchange = ajustar;
-        editar.onclick = () => { editando = true; campos.razon_edicion.value = ''; ajustar(); campos.nombre.focus(); };
-        cancelar.onclick = () => tarjeta.replaceWith(tarjetaMedicamento(lote));
+        editar.onclick = () => {
+            editando = true;
+            campos.razon_edicion.value = '';
+            ajustar();
+            campos.nombre.focus();
+            refrescarExistencias();
+        };
+        cancelar.onclick = () => tarjeta.replaceWith(tarjetaMedicamento(lote, refrescarExistencias));
         formulario.onsubmit = async evento => {
             evento.preventDefault();
             if (!editando || !formulario.reportValidity()) return;
@@ -175,7 +189,7 @@
                 const actualizado = actualizados.datos.find(l => l.id_lote === lote.id_lote);
                 if (!actualizado) throw new Error('Volvé a abrir el inventario para consultar el lote actualizado.');
                 Object.assign(lote, actualizado);
-                tarjeta.replaceWith(tarjetaMedicamento(lote));
+                tarjeta.replaceWith(tarjetaMedicamento(lote, refrescarExistencias));
                 window.dispatchEvent(new Event('lote-actualizado'));
             } catch (error) {
                 mensaje.textContent = /No handler registered|editarLoteCompra is not a function/.test(error.message)
@@ -290,7 +304,38 @@
             const card = crear('section', undefined, 'inventario-medicamentos');
             card.append(crear('h3', `💊 Medicamentos en el Lote ${lote.numero_lote}`));
             const tarjetas = crear('div', undefined, 'inventario-tarjetero');
-            medicamentos.forEach(medicamento => tarjetas.append(tarjetaMedicamento(medicamento)));
+            const originales = new Map(medicamentos.map(registro => [String(registro.id_lote), registro]));
+            const versionVista = version;
+            let consultaPendiente = false;
+            let temporizador;
+            const visible = () => versionVista === version && acordeon.isConnected && !acordeon.inert && !pagina.hidden;
+            async function refrescarExistencias() {
+                clearTimeout(temporizador);
+                if (!visible() || consultaPendiente) return;
+                consultaPendiente = true;
+                const indicadores = [...tarjetas.querySelectorAll('[data-stock-lote]')];
+                try {
+                    const respuesta = await window.farmacia.listarLotesCompra(lote.compra.id_compra);
+                    if (!visible()) return;
+                    if (respuesta.error) throw new Error(respuesta.error);
+                    const actualizados = new Map(respuesta.datos.map(registro => [String(registro.id_lote), registro]));
+                    for (const nodo of indicadores) {
+                        if (!nodo.isConnected) continue;
+                        const id = nodo.dataset.stockLote;
+                        const actualizado = actualizados.get(id);
+                        nodo.textContent = actualizado ? textoExistencias(actualizado) : 'Existencias no disponibles';
+                        if (actualizado) originales.get(id).cantidad_disponible = actualizado.cantidad_disponible;
+                    }
+                } catch {
+                    if (visible()) for (const nodo of indicadores) {
+                        if (nodo.isConnected) nodo.textContent = 'No se pudieron actualizar las existencias';
+                    }
+                } finally {
+                    consultaPendiente = false;
+                    if (visible()) temporizador = setTimeout(refrescarExistencias, 5000);
+                }
+            }
+            medicamentos.forEach(medicamento => tarjetas.append(tarjetaMedicamento(medicamento, refrescarExistencias)));
             card.append(tarjetas); interior.append(card); acordeon.append(interior); celda.append(acordeon);
             alternar.onclick = () => {
                 const abierto = alternar.getAttribute('aria-expanded') !== 'true';
@@ -299,6 +344,8 @@
                 acordeon.inert = !abierto;
                 acordeon.setAttribute('aria-hidden', String(!abierto));
                 acordeon.classList.toggle('abierto', abierto);
+                if (abierto) queueMicrotask(refrescarExistencias);
+                else clearTimeout(temporizador);
             };
             if (contextual && opciones.expandir) alternar.click();
         });

@@ -1,4 +1,4 @@
-// Pantalla de ventas: búsqueda, resumen en tiempo real, descuentos, ISV, DNI y pago.
+// Pantalla de ventas: búsqueda, resumen en tiempo real, descuentos, DNI y pago.
 // Los cálculos vienen de calculos-venta.js (los mismos que usa el servidor).
 const C = window.CalculosVenta;
 let catalogo = { medicamentos: [], presentaciones: [] };
@@ -133,7 +133,7 @@ function fijarCantidad(id, nueva) {
         id_lote: idLote,
         id_presentacion: id, id_medicamento: med.id_medicamento, nombre: med.nombre, restriccion: med.restriccion,
         presentacion: etiqueta(pres), precioCentavos: Math.round(Number(pres.precio_venta) * 100),
-        unidades_stock: unidadesStock, aplicaIsv: Number(med.aplica_isv) === 1, cantidad: nueva,
+        unidades_stock: unidadesStock, cantidad: nueva,
     });
     return '';
 }
@@ -151,11 +151,31 @@ function edadIngresada() {
     const coincide = estimada === null || n === estimada || n === estimada - 1;
     return Number.isInteger(n) && n >= 0 && n <= 120 && coincide ? n : NaN;
 }
+const claveDescuentoEspecial = 'farmajosue.descuentoEspecial';
+let descuentoEspecial = 0;
+try {
+    const guardado = Number(localStorage.getItem(claveDescuentoEspecial));
+    if (Number.isInteger(guardado) && guardado >= 1 && guardado <= 100) descuentoEspecial = guardado;
+} catch {
+    // El descuento sigue disponible en memoria si el almacenamiento local falla.
+}
+
+function cambiarDescuentoEspecial(porcentaje) {
+    descuentoEspecial = porcentaje;
+    actualizarVenta();
+    try {
+        if (porcentaje) localStorage.setItem(claveDescuentoEspecial, String(porcentaje));
+        else localStorage.removeItem(claveDescuentoEspecial);
+    } catch {
+        mostrarMensaje('El cambio se aplicó, pero no se pudo guardar para la próxima vez que abras Ventas.', 'warning');
+    }
+}
+
 function calcular() {
     const edad = edadIngresada();
     return C.calcularVenta(
-        lineas().map((l) => ({ precio: l.precioCentavos, cantidad: l.cantidad, aplicaIsv: l.aplicaIsv })),
-        Number.isNaN(edad) ? null : edad);
+        lineas().map((l) => ({ precio: l.precioCentavos, cantidad: l.cantidad })),
+        Number.isNaN(edad) ? null : edad, descuentoEspecial);
 }
 function recibidoCentavos() {
     const v = $('recibido').value;
@@ -197,7 +217,7 @@ function actualizarPago(calc) {
     $('bloqueEfectivo').hidden = !efectivo;
     if (!efectivo) return;
     const r = recibidoCentavos(), caja = $('resCambio');
-    if (r === null || !calc.total) { caja.className = 'fs-5 fw-semibold'; caja.textContent = 'Cambio: —'; return; }
+    if (r === null || !carrito.size) { caja.className = 'fs-5 fw-semibold'; caja.textContent = 'Cambio: —'; return; }
     const pago = C.calcularCambio(calc.total, r);
     caja.className = 'fs-5 fw-semibold ' + (pago.suficiente ? 'text-success' : 'text-danger');
     caja.textContent = pago.suficiente ? 'Cambio: ' + lempiras(pago.cambio) : 'Pago insuficiente: faltan ' + lempiras(pago.faltante);
@@ -233,17 +253,20 @@ function actualizarVenta() {
     }
     const calc = calcular();
     $('resSubtotal').textContent = lempiras(calc.subtotal);
+    const descuentoEdad = calc.descuento - calc.descuentoEspecial;
     // Los dos descuentos por edad siempre se muestran; solo se aplica (y resalta) el que corresponde a la edad.
     [['resDescTercera', C.EDAD_TERCERA ?? 60, C.DESCUENTO_TERCERA ?? 25, 'tercera edad'],
      ['resDescCuarta', C.EDAD_CUARTA ?? 80, C.DESCUENTO_CUARTA ?? 30, 'cuarta edad']].forEach(([id, desde, porcentaje, nombre]) => {
         const activo = calc.porcentajeDescuento === porcentaje;
         $(id + 'Etiqueta').textContent = `Descuento ${nombre} (${porcentaje}%)`;
-        $(id).textContent = activo && calc.descuento ? '− ' + lempiras(calc.descuento) : lempiras(0);
+        $(id).textContent = activo && descuentoEdad ? '− ' + lempiras(descuentoEdad) : lempiras(0);
         $(id + 'Etiqueta').classList.toggle('descuento-activo', activo);
         $(id).classList.toggle('descuento-activo', activo);
     });
-    $('resIsvEtiqueta').textContent = `ISV (${C.TASA_ISV} %)`;
-    $('resIsv').textContent = lempiras(calc.isv);
+    $('resDescEspecialEtiqueta').hidden = descuentoEspecial === 0;
+    $('resDescEspecial').hidden = descuentoEspecial === 0;
+    $('resDescEspecialEtiqueta').textContent = `Descuento especial: ${descuentoEspecial} %`;
+    $('resDescEspecial').textContent = calc.descuentoEspecial ? '− ' + lempiras(calc.descuentoEspecial) : lempiras(0);
     $('resTotal').textContent = lempiras(calc.total);
 
     actualizarDni();
@@ -375,6 +398,44 @@ $('metodoPago').addEventListener('change', actualizarVenta);
 
 $('recibido').addEventListener('input', actualizarVenta);
 
+const dialogoDescuentoEspecial = $('dialogoDescuentoEspecial');
+const porcentajeEspecial = $('porcentajeEspecial');
+
+function mostrarCampoDescuento(valor) {
+    $('campoDescuentoEspecial').hidden = false;
+    porcentajeEspecial.disabled = false;
+    porcentajeEspecial.value = valor;
+    $('aplicarDescuentoEspecial').hidden = false;
+    porcentajeEspecial.focus();
+}
+
+$('abrirDescuentoEspecial').addEventListener('click', () => {
+    const activo = descuentoEspecial > 0;
+    $('estadoDescuentoEspecial').textContent = activo
+        ? `Descuento especial activo: ${descuentoEspecial} %.`
+        : 'Descuento especial desactivado.';
+    $('editarDescuentoEspecial').hidden = !activo;
+    $('desactivarDescuentoEspecial').hidden = !activo;
+    $('campoDescuentoEspecial').hidden = true;
+    $('aplicarDescuentoEspecial').hidden = true;
+    porcentajeEspecial.disabled = true;
+    dialogoDescuentoEspecial.showModal();
+    if (!activo) mostrarCampoDescuento('');
+});
+$('nuevoDescuentoEspecial').addEventListener('click', () => mostrarCampoDescuento(''));
+$('editarDescuentoEspecial').addEventListener('click', () => mostrarCampoDescuento(descuentoEspecial));
+$('cerrarDescuentoEspecial').addEventListener('click', () => dialogoDescuentoEspecial.close());
+$('desactivarDescuentoEspecial').addEventListener('click', () => {
+    cambiarDescuentoEspecial(0);
+    dialogoDescuentoEspecial.close();
+});
+$('formDescuentoEspecial').addEventListener('submit', evento => {
+    evento.preventDefault();
+    if (porcentajeEspecial.disabled || !porcentajeEspecial.reportValidity()) return;
+    cambiarDescuentoEspecial(porcentajeEspecial.valueAsNumber);
+    dialogoDescuentoEspecial.close();
+});
+
 const dialogoVenta = $('dialogoVenta');
 
 $('guardarButton').addEventListener('click', () => {
@@ -407,8 +468,8 @@ $('guardarButton').addEventListener('click', () => {
     const recibido = recibidoCentavos();
     $('totalesConfirmacionVenta').innerHTML = `
         <dt>Subtotal</dt><dd>${lempiras(calc.subtotal)}</dd>
-        <dt>Descuento</dt><dd>${lempiras(calc.descuento)}</dd>
-        <dt>ISV</dt><dd>${lempiras(calc.isv)}</dd>
+        <dt>Descuento por edad</dt><dd>${lempiras(calc.descuento - calc.descuentoEspecial)}</dd>
+        ${descuentoEspecial ? `<dt>Descuento especial: ${descuentoEspecial} %</dt><dd>${lempiras(calc.descuentoEspecial)}</dd>` : ''}
         <dt class="venta-dialogo-total">Total a pagar</dt><dd class="venta-dialogo-total">${lempiras(calc.total)}</dd>
         <dt>Método de pago</dt><dd>${escapar(metodo)}</dd>
         ${metodo === 'Efectivo' ? `<dt>Recibido</dt><dd>${lempiras(recibido)}</dd>
@@ -417,7 +478,7 @@ $('guardarButton').addEventListener('click', () => {
 });
 
 $('corregirVenta').addEventListener('click', () => dialogoVenta.close());
-$('noImprimirRecibo').addEventListener('click', () => dialogoVenta.close());
+$('cerrarVentaExitosa').addEventListener('click', () => dialogoVenta.close());
 // Carga la factura de la venta dentro del diálogo (sin salir de la pantalla de ventas).
 async function cargarFacturaVista(id) {
     const documento = $('documentoVistaFactura');
@@ -511,7 +572,8 @@ $('continuarVenta').addEventListener('click', async () => {
             fecha_nacimiento: $('fechaNacimiento').value || null,
             metodo_pago: $('metodoPago').value,
             monto_recibido: efectivo ? recibidoCentavos() / 100 : null,
-            confirmacion: { subtotal: calc.subtotal, descuento: calc.descuento, isv: calc.isv, total: calc.total },
+            descuento_especial: descuentoEspecial,
+            confirmacion: { subtotal: calc.subtotal, descuento: calc.descuento, total: calc.total },
             receta_presentada: $('recetaPresentada').checked,
             items: lineas().map((l) => ({ id_presentacion: l.id_presentacion, cantidad: l.cantidad, precio_centavos: l.precioCentavos })),
         });
@@ -614,7 +676,6 @@ async function consultarReporte() {
         const { resumen, ventas } = r.datos;
         $('reporteTotal').textContent = dinero(resumen.total);
         $('reporteCompletadas').textContent = resumen.cantidad + (resumen.anuladas ? ' · ' + resumen.anuladas + ' anuladas' : '');
-        $('reporteIsv').textContent = dinero(resumen.impuesto);
         $('reporteDescuentos').textContent = dinero(resumen.descuento);
         const fecha = valor => valor.split('-').reverse().join('/');
         $('reporteRango').textContent = desde === hasta ? fecha(desde) : fecha(desde) + ' – ' + fecha(hasta);
@@ -627,10 +688,10 @@ async function consultarReporte() {
                 <td>${new Date(v.fecha_venta.replace(' ', 'T')).toLocaleString('es-HN')}</td>
                 <td>${escapar(v.vendedor)}</td><td>${escapar(v.dni_cliente || 'Sin DNI')}</td>
                 <td class="reporte-venta-importe">${dinero(v.subtotal)}</td><td class="reporte-venta-importe">${dinero(v.descuento)}</td>
-                <td class="reporte-venta-importe">${dinero(v.impuesto)}</td><td class="reporte-venta-importe fw-bold">${dinero(v.total)}</td>
+                <td class="reporte-venta-importe fw-bold">${dinero(v.total)}</td>
                 <td>${escapar(v.metodo_pago)}</td>
                 <td><span class="reporte-venta-insignia ${v.estado === 'Anulada' ? 'reporte-venta-anulada' : ''}">${escapar(v.estado)}</span></td>
-            </tr>`).join('') || '<tr><td colspan="10" class="reporte-ventas-vacio">No hay ventas en este período.</td></tr>';
+            </tr>`).join('') || '<tr><td colspan="9" class="reporte-ventas-vacio">No hay ventas en este período.</td></tr>';
         reporteActual = { tipo: 'ventas', desde, hasta };
         const resultados = $('reporteResultados');
         resultados.dataset.desde = desde;

@@ -45,7 +45,7 @@ Para consultar una factura después, entra a **Facturas**, busca por número de 
 | --- | --- |
 | Compras por período | **Compras → Reportes → Reporte de Compras**. |
 | Existencias por lote y medicamentos más vendidos | **Compras → Reportes → Reporte de Lotes**. |
-| Totales de venta, descuentos, ISV y métodos de pago | **Ventas → Reportes de ventas**. |
+| Totales de venta, descuentos y métodos de pago | **Ventas → Reportes de ventas**. |
 | Lotes vencidos y próximos a vencer | **Medicamentos → Reportes**. |
 
 Selecciona el período y pulsa **Consultar**. Si necesitas conservar el reporte, elige **Guardar PDF** y selecciona la carpeta de destino. En Vencimientos puedes usar **Imprimir** o cerrar la ventana para volver al catálogo.

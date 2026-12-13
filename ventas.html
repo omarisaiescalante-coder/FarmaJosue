@@ -65,7 +65,10 @@
             <!-- Columna derecha: resumen de la venta en tiempo real -->
             <div class="col-lg-6 ventas-cobro">
                 <section class="card border-0 rounded-4 shadow-sm p-4 ventas-resumen">
-                    <h2 class="h5 mb-3">Resumen de la venta</h2>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <h2 class="h5 mb-0">Resumen de la venta</h2>
+                        <button id="abrirDescuentoEspecial" class="btn btn-sm btn-warning" type="button" aria-haspopup="dialog">Descuento especial</button>
+                    </div>
                     <div class="table-responsive">
                         <table class="table table-sm align-middle">
                             <thead><tr><th>Medicamento</th><th class="text-center">Cant.</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th><th></th></tr></thead>
@@ -77,7 +80,7 @@
                         <dt class="col-7 fw-normal">Subtotal</dt><dd id="resSubtotal" class="col-5 text-end">L. 0.00</dd>
                         <dt id="resDescTerceraEtiqueta" class="col-7 fw-normal descuento-fila">Descuento tercera edad</dt><dd id="resDescTercera" class="col-5 text-end descuento-fila">L. 0.00</dd>
                         <dt id="resDescCuartaEtiqueta" class="col-7 fw-normal descuento-fila">Descuento cuarta edad</dt><dd id="resDescCuarta" class="col-5 text-end descuento-fila">L. 0.00</dd>
-                        <dt id="resIsvEtiqueta" class="col-7 fw-normal">ISV</dt><dd id="resIsv" class="col-5 text-end">L. 0.00</dd>
+                        <dt id="resDescEspecialEtiqueta" class="col-7 descuento-especial" hidden></dt><dd id="resDescEspecial" class="col-5 text-end descuento-especial" hidden></dd>
                         <dt class="col-7 fs-5 border-top pt-2">Total a pagar</dt><dd id="resTotal" class="col-5 text-end fs-5 fw-bold border-top pt-2">L. 0.00</dd>
                     </dl>
 
@@ -151,6 +154,32 @@
         </section>
     </main>
 
+    <dialog id="dialogoDescuentoEspecial" aria-labelledby="tituloDescuentoEspecial">
+        <form id="formDescuentoEspecial">
+            <header class="venta-dialogo-cabecera">
+                <h2 id="tituloDescuentoEspecial" class="h5 mb-0">Descuento especial</h2>
+            </header>
+            <div class="venta-dialogo-cuerpo">
+                <p id="estadoDescuentoEspecial"></p>
+                <div id="campoDescuentoEspecial" hidden>
+                    <label for="porcentajeEspecial" class="form-label">Descuento especial:</label>
+                    <div class="input-group">
+                        <input id="porcentajeEspecial" class="form-control" type="number" min="1" max="100" step="1" aria-describedby="ayudaDescuentoEspecial" required disabled>
+                        <span class="input-group-text">%</span>
+                    </div>
+                    <p id="ayudaDescuentoEspecial" class="form-text">Ingresa un porcentaje entero de 1 a 100. Se aplica a cada medicamento despu&eacute;s del descuento por edad, si corresponde.</p>
+                </div>
+            </div>
+            <footer class="venta-dialogo-acciones flex-wrap">
+                <button id="nuevoDescuentoEspecial" class="btn btn-primary" type="button">Nuevo descuento</button>
+                <button id="editarDescuentoEspecial" class="btn btn-outline-primary" type="button">Editar descuento</button>
+                <button id="desactivarDescuentoEspecial" class="btn btn-outline-danger" type="button">Desactivar descuento</button>
+                <button id="aplicarDescuentoEspecial" class="btn btn-primary" type="submit" hidden>Aplicar descuento</button>
+                <button id="cerrarDescuentoEspecial" class="btn btn-secondary" type="button">Cerrar</button>
+            </footer>
+        </form>
+    </dialog>
+
     <dialog id="dialogoVenta" aria-labelledby="tituloDialogoVenta">
         <header class="venta-dialogo-cabecera">
             <span class="venta-dialogo-icono" aria-hidden="true">
@@ -166,6 +195,7 @@
                 <h2 id="tituloDialogoVenta">Confirmar venta</h2>
                 <p id="descripcionDialogoVenta">Revisá el pedido y el pago antes de continuar.</p>
             </div>
+            <button id="cerrarVentaExitosa" type="button" class="btn-close venta-dialogo-cerrar" aria-label="Cerrar venta exitosa"></button>
         </header>
         <div id="confirmacionVenta">
             <div class="venta-dialogo-cuerpo">
@@ -197,7 +227,6 @@
                 </section>
             </div>
             <footer class="venta-dialogo-acciones">
-                <button id="noImprimirRecibo" type="button" class="btn btn-outline-secondary" aria-label="No imprimir y cerrar">No</button>
                 <button id="verFacturaVenta" type="button" class="btn btn-outline-primary" aria-controls="vistaFacturaVenta" aria-expanded="false">Ver factura</button>
                 <button id="imprimirRecibo" type="button" class="btn btn-success">Imprimir factura</button>
             </footer>
@@ -239,7 +268,6 @@
                 <dl id="reporteResumen" class="reporte-ventas-totales">
                     <div><dt>Total vendido</dt><dd id="reporteTotal"></dd></div>
                     <div><dt>Ventas completadas</dt><dd id="reporteCompletadas"></dd></div>
-                    <div><dt>ISV cobrado</dt><dd id="reporteIsv"></dd></div>
                     <div><dt>Descuentos</dt><dd id="reporteDescuentos"></dd></div>
                 </dl>
                 <div class="reporte-ventas-pagos">
@@ -254,7 +282,7 @@
                     <table class="table table-hover reporte-ventas-tabla">
                         <thead>
                             <tr><th>No. de factura</th><th>Fecha</th><th>Vendedor</th><th>DNI del cliente</th>
-                                <th class="text-end">Subtotal</th><th class="text-end">Descuento</th><th class="text-end">ISV</th>
+                                <th class="text-end">Subtotal</th><th class="text-end">Descuento</th>
                                 <th class="text-end">Total</th><th>Método de pago</th><th>Estado</th></tr>
                         </thead>
                         <tbody id="reporteTabla"></tbody>

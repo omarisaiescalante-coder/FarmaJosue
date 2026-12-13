@@ -6,8 +6,6 @@
     }
 })(typeof self !== 'undefined' ? self : this, function () {
 
-    // Configuración de impuestos y descuentos
-    const TASA_ISV = 15;
     const EDAD_TERCERA = 60;
     const DESCUENTO_TERCERA = 25;
     const EDAD_CUARTA = 80;
@@ -90,13 +88,20 @@
             : '';
     }
 
-    // Calcular subtotal, descuento, ISV y total
-    function calcularVenta(lineas, edad) {
+    function descuentosLinea(importe, porcentajeEdad, porcentajeEspecial = 0) {
+        const edad = Math.round(importe * porcentajeEdad / 100);
+        return { edad, especial: Math.round((importe - edad) * porcentajeEspecial / 100) };
+    }
+
+    function calcularVenta(lineas, edad, porcentajeEspecial = 0) {
+        if (!Number.isInteger(porcentajeEspecial) || porcentajeEspecial < 0 || porcentajeEspecial > 100) {
+            throw new Error('El descuento especial debe ser un porcentaje entero entre 0 y 100.');
+        }
         const porcentaje = porcentajeDescuento(edad);
 
         let subtotal = 0;
         let descuento = 0;
-        let isv = 0;
+        let descuentoEspecial = 0;
 
         for (const linea of lineas) {
             if (
@@ -110,27 +115,16 @@
 
             const importe = linea.precio * linea.cantidad;
 
-            // Aplicar descuento únicamente a personas de 60 años o más (30 % desde los 80)
-            const rebaja = Math.round(
-                importe * porcentaje / 100
-            );
-
+            const rebaja = descuentosLinea(importe, porcentaje, porcentajeEspecial);
             subtotal += importe;
-            descuento += rebaja;
-
-            // Calcular ISV después del descuento, si corresponde
-            isv += linea.aplicaIsv
-                ? Math.round(
-                    (importe - rebaja) * TASA_ISV / 100
-                )
-                : 0;
+            descuento += rebaja.edad + rebaja.especial;
+            descuentoEspecial += rebaja.especial;
 
             if (
                 ![
                     subtotal,
                     descuento,
-                    isv,
-                    subtotal - descuento + isv
+                    subtotal - descuento
                 ].every(Number.isSafeInteger)
             ) {
                 throw new Error(
@@ -142,8 +136,8 @@
         return {
             subtotal,
             descuento,
-            isv,
-            total: subtotal - descuento + isv,
+            descuentoEspecial,
+            total: subtotal - descuento,
             porcentajeDescuento: porcentaje
         };
     }
@@ -166,7 +160,6 @@
     }
 
     return {
-        TASA_ISV,
         EDAD_TERCERA,
         DESCUENTO_TERCERA,
         EDAD_CUARTA,
@@ -179,6 +172,7 @@
         porcentajeDescuento,
         nombreDescuento,
         calcularVenta,
+        descuentosLinea,
         calcularCambio
     };
 });

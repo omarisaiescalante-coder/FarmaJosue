@@ -47,7 +47,6 @@ CREATE TABLE clientes (
 -- MEDICAMENTOS
 CREATE TABLE medicamentos (
   id_medicamento INT AUTO_INCREMENT PRIMARY KEY,
-  aplica_isv BOOLEAN NOT NULL DEFAULT 1,
   codigo VARCHAR(20) UNIQUE NOT NULL,
   nombre VARCHAR(150) UNIQUE NOT NULL,
   categoria VARCHAR(100),
@@ -154,7 +153,6 @@ CREATE TABLE ventas (
   fecha_venta DATETIME DEFAULT CURRENT_TIMESTAMP,
   subtotal DECIMAL(10, 2) NOT NULL,
   descuento DECIMAL(10, 2) DEFAULT 0,
-  impuesto DECIMAL(10, 2) DEFAULT 0,
   total DECIMAL(10, 2) NOT NULL,
   metodo_pago ENUM('Efectivo', 'Tarjeta', 'Transferencia', 'Mixto') NOT NULL,
   monto_recibido DECIMAL(10, 2),
@@ -174,7 +172,6 @@ CREATE TABLE detalles_venta (
   id_presentacion INT NULL,
   presentacion VARCHAR(150) NOT NULL,
   nombre_medicamento VARCHAR(150) NULL,
-  aplica_isv BOOLEAN NULL,
   cantidad INT NOT NULL,
   precio_unitario DECIMAL(10, 2) NOT NULL,
   descuento DECIMAL(10, 2) DEFAULT 0,
