@@ -225,19 +225,6 @@ VALUES
     '7621dd5f4ae9435fb7650536a20a211a:f07afc5c6d3b420ad123dfb0dce034a5769570e3891198d549424e7b11421df8b4480a536b17116acff70d12b66a9a5327cd803fb13148add140b3ded20e1bb1',
     'Administrador',
     'Activo'
-  ),
-  (
-    2,
-    'Omar',
-    'Escalante',
-    '0706-2007-00085',
-    '8886-7344',
-    'omar@farmacia.com',
-    'Dirección de Omar',
-    'Omar_Adm',
-    '029031aa1dafbd79dd7ba82078dbea4d:c9d36064acbe7a7c2eb2f24bfc8bd6c9ed68f3484a671498101da2e04e630e13075dfe6ee7317677dfa589f20879ac036224a574a5bd7926ef70fe7dead44c2a',
-    'Administrador',
-    'Activo'
   );
 
 -- DISTRIBUIDORES

@@ -121,8 +121,8 @@ ipcMain.handle('session:get', async () => {
 });
 
 
-// Registra los canales para listar y guardar usuarios.
-for (const operacion of ['listar', 'guardar']) {
+// Registra los canales de administración de usuarios.
+for (const operacion of ['listar', 'guardar', 'eliminar']) {
 
     ipcMain.handle(`usuarios:${operacion}`, async (_evento, datos) => {
 

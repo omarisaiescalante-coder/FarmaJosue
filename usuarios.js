@@ -122,5 +122,19 @@ async function guardar(db, sesion, datos) {
 }
 
 // Publica las operaciones que atiende main.js.
-module.exports = { listar, guardar };
+async function eliminar(db, sesion, id) {
+    await comprobarAdministrador(db, sesion);
+    if (!Number.isSafeInteger(id) || id < 1) throw new Error('Usuario inválido.');
+    if (id === Number(sesion.id_usuario)) throw new Error('No puedes eliminar tu propia cuenta.');
+    try {
+        const [resultado] = await db.execute('DELETE FROM usuarios WHERE id_usuario = ?', [id]);
+        if (!resultado.affectedRows) throw new Error('El usuario ya no existe.');
+    } catch (error) {
+        if (error.code === 'ER_ROW_IS_REFERENCED_2' || error.errno === 1451)
+            throw new Error('Esta cuenta tiene operaciones asociadas. Para conservar el historial, usa Editar y cambia el estado a Inactivo.');
+        throw error;
+    }
+}
+
+module.exports = { listar, guardar, eliminar };
 

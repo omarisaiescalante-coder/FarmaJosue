@@ -152,3 +152,21 @@ test('Editar medicamento valida los campos antes de escribir', async () => {
     assert.equal(consultas, 4);
 });
 
+
+test('Eliminar usuarios protege la sesión, los permisos y el historial de compras', async (t) => {
+    const db = require('./almacenamiento-demo').crearAlmacenamientoDemo();
+    t.after(() => db.cerrar());
+    const admin = { id_usuario: 1 };
+    for (const id of [1, 2, 3]) {
+        await db.execute("INSERT INTO usuarios (nombre,apellido,nombre_usuario,contrasena,rol) VALUES ('Test','Local',?,'-',?)",
+            ['test' + id, id === 1 ? 'Administrador' : 'Cajero']);
+    }
+    await db.execute("INSERT INTO distribuidores (nombre,telefono) VALUES ('Ejemplo','0000-0000')");
+    await db.execute("INSERT INTO compras (numero_factura,id_usuario,id_distribuidor,fecha_compra,total,metodo_pago) VALUES ('TEST',2,1,'2026-10-01',10,'Efectivo')");
+    await assert.rejects(usuarios.eliminar(db, admin, 1), /propia cuenta/);
+    await assert.rejects(usuarios.eliminar(db, { id_usuario: 2 }, 3), /administrador activo/);
+    await assert.rejects(usuarios.eliminar(db, admin, 2), /operaciones asociadas/);
+    await usuarios.eliminar(db, admin, 3);
+    await assert.rejects(usuarios.eliminar(db, admin, 3), /ya no existe/);
+    assert.deepEqual((await usuarios.listar(db, admin)).map(u => u.id_usuario), [1, 2]);
+});

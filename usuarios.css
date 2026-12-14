@@ -55,3 +55,32 @@ body[data-module="usuarios"] .modulo-layout > main.contenido { max-width: none; 
     body[data-module="usuarios"] .modulo-layout > main.contenido { padding: 18px 12px !important; }
 }
 
+.usuarios-directorio th:last-child { width: 176px; }
+.usuarios-directorio td:last-child { white-space: nowrap; }
+.usuarios-directorio td button.eliminar-usuario { color: #ad2633; border-color: #edbfc5; margin-left: 6px; }
+.usuarios-directorio td button.eliminar-usuario:hover:not(:disabled) { background: #fff1f2; }
+.usuarios-directorio td button.eliminar-usuario:disabled { opacity: .5; cursor: not-allowed; }
+
+#confirmar-baja {
+    width: min(420px, 92vw);
+    margin: auto;
+    padding: 0;
+    border: none;
+    border-radius: 18px;
+    color: #193b56;
+    box-shadow: 0 24px 75px #0c263d40;
+}
+#confirmar-baja::backdrop { background: #112f4966; backdrop-filter: blur(3px); }
+#confirmar-baja form { display: block; margin: 0; padding: 0; }
+.baja-contenido { padding: 28px 26px 22px; text-align: center; }
+.baja-contenido svg { box-sizing: content-box; width: 26px; height: 26px; padding: 14px; background: #ffebed; color: #bc263b; border-radius: 50%; }
+#baja-titulo { margin: 12px 0 16px; font-size: 22px; }
+#baja-cuenta { padding: 12px; background: #f3f7fb; border-radius: 10px; overflow-wrap: anywhere; font-size: 17px; }
+#baja-usuario { display: block; color: #51697c; font-size: 14px; margin-top: 3px; }
+#baja-aviso { margin: 16px 0 0; color: #536879; line-height: 1.5; font-size: 15px; }
+.baja-botones { display: flex; gap: 10px; padding: 18px 24px; border-top: 1px solid #e4ebf1; }
+.baja-botones button { flex: 1; padding: 11px 6px; background: white; border: 1px solid #cedce7; color: #294b63; font-size: 15px; }
+.baja-botones button:hover { background: #edf5fb; }
+.baja-botones button[value="eliminar"] { background: #bd263b; border-color: #bd263b; color: white; }
+.baja-botones button[value="eliminar"]:hover { background: #9f1c30; }
+.baja-botones button:focus-visible { outline: 3px solid #579ed9; outline-offset: 2px; }

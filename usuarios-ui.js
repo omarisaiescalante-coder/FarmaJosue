@@ -3,6 +3,15 @@
 let sesionActual = null;
 const formUsuario = document.getElementById('usuarios-form');
 const mensajeUsuarios = document.getElementById('usuarios-mensaje');
+let temporizadorGuardado;
+
+function mostrarGuardadoUsuario(aviso = 'Usuario guardado correctamente.') {
+    clearTimeout(temporizadorGuardado);
+    mensajeUsuarios.textContent = aviso;
+    temporizadorGuardado = setTimeout(() => {
+        if (mensajeUsuarios.textContent === aviso) mensajeUsuarios.textContent = '';
+    }, 5000);
+}
 let usuariosRegistrados = [];
 let usuarioEditado = null;
 // Identifica solicitudes vigentes para ignorar respuestas antiguas al recargar o salir.
@@ -98,14 +107,20 @@ function dibujarUsuarios() {
                 'estado',
             ])
                 formUsuario.elements[campo].value = usuario[campo] || '';
-            formUsuario.elements.contrasena.type = 'password';
             formUsuario.elements.contrasena.required = false;
             document.getElementById('usuario-form-titulo').textContent =
                 `Editar usuario: ${usuario.nombre_usuario}`;
             mensajeUsuarios.textContent = '';
             formUsuario.elements.nombre.focus();
         });
-        acciones.append(editar);
+        const eliminar = document.createElement('button');
+        eliminar.type = 'button';
+        eliminar.className = 'eliminar-usuario';
+        eliminar.textContent = 'Eliminar';
+        eliminar.disabled = usuario.id_usuario === sesionActual?.id_usuario;
+        eliminar.title = eliminar.disabled ? 'No puedes eliminar tu propia cuenta' : 'Eliminar a ' + usuario.nombre_usuario;
+        eliminar.addEventListener('click', () => eliminarCuenta(usuario));
+        acciones.append(editar, eliminar);
         fila.append(acciones);
         cuerpo.append(fila);
     }
@@ -118,6 +133,32 @@ function dibujarUsuarios() {
         celda.textContent = busqueda ? 'No encontramos coincidencias. Prueba con otro nombre o identidad.' : 'Todavía no hay usuarios. Crea la primera cuenta desde el formulario.';
         fila.append(celda);
         cuerpo.append(fila);
+    }
+}
+
+async function eliminarCuenta(usuario) {
+    const dialogo = document.getElementById('confirmar-baja');
+    if (guardandoUsuario || dialogo.open) return;
+    document.getElementById('baja-nombre').textContent = usuario.nombre + ' ' + usuario.apellido;
+    document.getElementById('baja-usuario').textContent = usuario.nombre_usuario;
+    dialogo.returnValue = '';
+    const cierre = new Promise(resolve => dialogo.addEventListener('close', resolve, { once: true }));
+    dialogo.showModal();
+    await cierre;
+    if (dialogo.returnValue !== 'eliminar') return;
+    guardandoUsuario = true;
+    const version = versionUsuarios;
+    try {
+        const resultado = await window.farmacia.eliminarUsuario(usuario.id_usuario);
+        if (version !== versionUsuarios) return;
+        if (resultado.error) throw new Error(resultado.error);
+        if (usuarioEditado === usuario.id_usuario) limpiarUsuario();
+        await cargarUsuarios();
+        if (!mensajeUsuarios.textContent) mostrarGuardadoUsuario('Usuario eliminado correctamente.');
+    } catch (error) {
+        if (version === versionUsuarios) mensajeUsuarios.textContent = error.message;
+    } finally {
+        guardandoUsuario = false;
     }
 }
 
@@ -181,8 +222,7 @@ formUsuario.addEventListener('submit', async (evento) => {
         }
         limpiarUsuario();
         await cargarUsuarios();
-        if (!mensajeUsuarios.textContent)
-            mensajeUsuarios.textContent = 'Usuario guardado correctamente.';
+        if (!mensajeUsuarios.textContent) mostrarGuardadoUsuario();
     } catch (error) {
         if (version === versionUsuarios) mensajeUsuarios.textContent = error.message;
     // Habilita de nuevo los controles tanto si se guardó como si hubo un error.

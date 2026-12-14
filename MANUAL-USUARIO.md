@@ -54,6 +54,8 @@ Selecciona el período y pulsa **Consultar**. Si necesitas conservar el reporte,
 
 Con una cuenta de **Administrador**, abre **Usuarios**. Para un alta, completa la identidad, el teléfono, los datos de acceso y el rol. Para editar una cuenta, selecciónala en el directorio. Si la persona ya no debe acceder, cambia su estado a **Inactivo** y guarda.
 
+Para borrar una cuenta sin operaciones vinculadas, pulsa **Eliminar** junto a **Editar** y confirma el nombre de usuario. La eliminación es permanente. La cuenta de la sesión actual está protegida. Si hay historial, utiliza **Inactivo** para bloquear el acceso.
+
 ## Resolver errores frecuentes
 
 | Mensaje o situación | Qué revisar |

@@ -72,7 +72,14 @@ El proceso genera un respaldo SQL en `respaldos/` antes de actualizar la estruct
 npm.cmd start
 ```
 
-Inicia sesión con la cuenta de FarmaJosué asignada por la administración. Las credenciales de MySQL se usan únicamente para la conexión al servidor.
+#### Primer acceso a FarmaJosué
+
+En una instalación nueva con `JosueFarma.sql`, inicia sesión con la cuenta predeterminada de administrador.
+
+- **Usuario:** `admin`
+- **Contraseña:** `1234`
+
+**Cambia la contraseña después del primer inicio de sesión.** Estas credenciales son para la aplicación. La conexión a MySQL utiliza `DB_USER` y `DB_PASSWORD`.
 
 ## Verificación y pruebas
 
