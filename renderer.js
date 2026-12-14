@@ -296,3 +296,4 @@ async function recuperarSesion() {
 }
 // Comprueba si hay una sesión al cargar index.html.
 recuperarSesion();
+

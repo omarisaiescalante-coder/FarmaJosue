@@ -27,3 +27,4 @@ async function guardarReportePDF({ sender, ventana, dialog, directorioDocumentos
     }
 }
 module.exports = { guardarReportePDF };
+

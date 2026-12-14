@@ -302,3 +302,4 @@ ipcMain.handle('medicamentos:reporteVencimientos', async (_evento, datos) => {
     }
 });
 ipcMain.handle('medicamentos:reportePdf', guardarPdfModulo('medicamentos', ['vencimientos']));
+

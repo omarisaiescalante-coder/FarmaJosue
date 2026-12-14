@@ -19,3 +19,4 @@ async function autorizar(db, sesion, modulo) {
 }
 
 module.exports = { autorizar };
+

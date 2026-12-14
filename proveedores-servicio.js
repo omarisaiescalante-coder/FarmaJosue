@@ -48,3 +48,4 @@ async function eliminar(db, sesion, dato) {
     }
 }
 module.exports = { listar, guardar, eliminar };
+

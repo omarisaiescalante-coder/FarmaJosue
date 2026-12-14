@@ -10,3 +10,4 @@
     if (typeof module !== 'undefined') module.exports = { textoStockEmpaque };
     else root.textoStockEmpaque = textoStockEmpaque;
 })(typeof window !== 'undefined' ? window : globalThis);
+

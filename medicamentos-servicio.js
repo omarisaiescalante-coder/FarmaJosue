@@ -96,3 +96,4 @@ async function reporteVencimientos(db, sesion, datos) {
 }
 
 module.exports = { listar, lotes, actualizar, reporteVencimientos };
+

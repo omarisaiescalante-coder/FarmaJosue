@@ -151,3 +151,4 @@ test('Editar medicamento valida los campos antes de escribir', async () => {
     }
     assert.equal(consultas, 4);
 });
+

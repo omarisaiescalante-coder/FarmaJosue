@@ -38,3 +38,4 @@ test('Valida permisos y fechas y consulta ventas completadas usando unidades his
     assert.match(consultas.at(-1)[0], /SUM\(dl\.cantidad_unidades\)/);
     assert.deepEqual(consultas.at(-1)[1], ['2026-11-04', '2026-11-04']);
 });
+

@@ -212,3 +212,4 @@ $('salir').addEventListener('click', async () => {
         await cargarMedicamentos();
     } catch (error) { mensaje(error.message); }
 })();
+

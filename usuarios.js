@@ -123,3 +123,4 @@ async function guardar(db, sesion, datos) {
 
 // Publica las operaciones que atiende main.js.
 module.exports = { listar, guardar };
+

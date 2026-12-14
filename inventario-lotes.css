@@ -124,3 +124,4 @@ body[data-module="compras"] .inventario-editor select[name="fecha_edicion"] { pa
 .inventario-lotes-pagina { width: 100%; background: #fff; border-radius: 20px; box-shadow: 0 8px 28px #14253112; }
 .inventario-lotes-pagina[hidden] { display: none !important; }
 .inventario-lotes-pagina .inventario-contenido { max-height: none; }
+

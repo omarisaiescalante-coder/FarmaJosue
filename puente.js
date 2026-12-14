@@ -65,3 +65,4 @@ contextBridge.exposeInMainWorld('farmacia', {
         reportePdf: datos => ipc.invoke('medicamentos:reportePdf', datos),
     });
 }
+

@@ -795,3 +795,4 @@ $('logoutButton').addEventListener('click', async () => {
         await cargarTabla();
     } catch (error) { mostrarMensaje(error.message); }
 })();
+

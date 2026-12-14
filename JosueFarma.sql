@@ -269,3 +269,4 @@ INSERT INTO lote
 VALUES (1, 'Laboratorio de ejemplo', 1, 'LOT-000001', 100, 100, '2026-01-01', '2028-01-01',
   'Caja', 'Blister', 10, 10, 1, 200.00, 250.00, 28.00, 3.00, 200.00, 'Disponible', 1);
 
+

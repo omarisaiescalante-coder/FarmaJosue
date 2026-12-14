@@ -78,3 +78,4 @@ if (require.main === module) {
     const db = require('./database');
     actualizar(db).catch(error => { console.error(error); process.exitCode = 1; }).finally(() => db.end());
 }
+

@@ -219,3 +219,4 @@
     window.addEventListener('beforeprint', () => { if (modal.open && resultado.children.length) document.body.classList.add('imprimiendo-reporte-compras'); });
     window.addEventListener('afterprint', () => document.body.classList.remove('imprimiendo-reporte-compras'));
 })();
+

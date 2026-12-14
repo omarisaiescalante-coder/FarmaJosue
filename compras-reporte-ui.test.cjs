@@ -101,3 +101,4 @@ app.whenReady().then(async () => {
         ventana.destroy(); app.exit(0);
     } catch (error) { console.error(error); ventana.destroy(); app.exit(1); }
 });
+

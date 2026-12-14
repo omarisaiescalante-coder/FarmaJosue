@@ -83,3 +83,4 @@
         </section>
         <footer class="factura-pie">Original: Cliente · Copia: Emisor</footer>`;
 })();
+

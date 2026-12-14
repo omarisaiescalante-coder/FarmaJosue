@@ -97,3 +97,4 @@ const ventas = require('./ventas-servicios');
         }
     } finally { await conn.rollback(); conn.release(); await db.end(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+

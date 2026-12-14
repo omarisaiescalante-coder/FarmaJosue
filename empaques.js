@@ -85,3 +85,4 @@ function validarModalidad(lote) {
     }
     return { forma: 'Caja', contenido: pastilla ? 'Blister' : tipo, paquetes, unidades, factor, precios, compras, tipo, modalidad };
 }
+

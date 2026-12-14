@@ -336,3 +336,4 @@ async function reporteLotes(db, sesion, rango) {
     return require('./lotes-reporte').prepararReporteLotes(filas, medicamentos, desde, hasta);
 }
 module.exports = { cargar, guardar, lotes, registrarMedicamento, editarLote, reporte, reporteLotes };
+

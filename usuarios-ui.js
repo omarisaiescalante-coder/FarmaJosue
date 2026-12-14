@@ -226,3 +226,4 @@ async function iniciarUsuarios() {
 }
 // Ejecuta la comprobación inicial al abrir usuarios.html.
 iniciarUsuarios();
+

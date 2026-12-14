@@ -224,3 +224,4 @@ async function factura(db, usuario, id) {
     })) };
 }
 module.exports = { cargar, listar, guardar, factura, resumen, reporte };
+

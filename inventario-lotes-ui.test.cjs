@@ -108,3 +108,4 @@ app.whenReady().then(async () => {
         app.exit(0);
     } catch (error) { console.error(error); app.exit(1); }
 });
+

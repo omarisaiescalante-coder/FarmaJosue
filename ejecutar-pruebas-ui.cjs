@@ -7,3 +7,4 @@ for (const archivo of ['inventario-lotes-ui.test.cjs', 'compras-ui.test.cjs', 'c
     if (resultado.error) console.error(resultado.error);
     if (resultado.status !== 0) process.exit(resultado.status || 1);
 }
+

@@ -63,3 +63,4 @@ Con una cuenta de **Administrador**, abre **Usuarios**. Para un alta, completa l
 | Pago insuficiente | Verifica el efectivo entregado y corrige el monto recibido. |
 | La aplicación informa un error de MySQL | Comunica el mensaje al responsable técnico. Si el error ocurrió al guardar, comprueba el historial antes de repetir la operación. |
 
+

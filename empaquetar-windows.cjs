@@ -70,3 +70,4 @@ const resultado = spawnSync('tar.exe', ['-a', '-cf', zip, 'FarmaJosue'], {
 if (resultado.error) throw resultado.error;
 if (resultado.status !== 0) throw new Error('No se pudo comprimir la entrega.');
 console.log(path.join(compilacion, zip));
+

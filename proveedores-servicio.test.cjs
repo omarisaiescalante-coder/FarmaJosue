@@ -40,3 +40,4 @@ test('Traduce nombres duplicados y elimina proveedores sin relaciones', async ()
     e.db.execute = async sql => { if (sql.startsWith('SELECT')) return [[{ id_usuario: 1 }]]; throw Object.assign(new Error('Duplicado'), { code: 'ER_DUP_ENTRY' }); };
     await assert.rejects(servicio.guardar(e.db, { id_usuario: 1 }, datos), /Ya existe/);
 });
+
