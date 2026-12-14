@@ -233,6 +233,7 @@ function crearVentana() {
         autoHideMenuBar: true,
 
         title: 'Farmacia Josue',
+        icon: path.join(__dirname, 'assets', 'logo-farmajosue.png'),
 
         webPreferences: {
 

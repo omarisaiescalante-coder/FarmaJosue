@@ -39,6 +39,7 @@ for (const [nombre, grupos] of [['identidad', [4, 4, 5]], ['telefono', [4, 4]]])
 function limpiarUsuario() {
     usuarioEditado = null;
     formUsuario.reset();
+    formUsuario.elements.contrasena.type = 'text';
     formUsuario.elements.contrasena.required = true;
     document.getElementById('usuario-form-titulo').textContent = 'Nuevo usuario';
 }
@@ -97,6 +98,7 @@ function dibujarUsuarios() {
                 'estado',
             ])
                 formUsuario.elements[campo].value = usuario[campo] || '';
+            formUsuario.elements.contrasena.type = 'password';
             formUsuario.elements.contrasena.required = false;
             document.getElementById('usuario-form-titulo').textContent =
                 `Editar usuario: ${usuario.nombre_usuario}`;

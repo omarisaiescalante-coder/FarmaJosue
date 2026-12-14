@@ -95,8 +95,16 @@ app.whenReady().then(async () => {
             assert(!modal.open && panel.disabled, 'No muestra confirmación flotante antes del registro');
             const aceptar = sugerencias.querySelector('.medicamento-crear');
             assert(aceptar && sugerencias.matches(':popover-open'), 'No ofrece registrar el medicamento');
+            form.elements.id_distribuidor.value = '';
+            form.elements.id_distribuidor.dispatchEvent(new Event('input'));
             aceptar.click();
-            assert(modal.open && !panel.hidden && !panel.disabled, 'No abre ventana de registro al confirmar');
+            assert(!modal.open && document.activeElement.id === 'buscarProveedor', 'No permite elegir el proveedor antes de abrir el registro');
+            assert(campo('nombre_medicamento').value === 'Nuevo medicamento', 'Pierde el nombre mientras se elige el proveedor');
+            const proveedorPendiente = document.getElementById('buscarProveedor');
+            proveedorPendiente.value = 'Laboratorio de prueba';
+            proveedorPendiente.dispatchEvent(new Event('input'));
+            await Promise.resolve();
+            assert(modal.open && !panel.hidden && !panel.disabled, 'No reanuda el registro tras elegir el proveedor');
             assert(panel.querySelector('[id$="-nuevo-nombre"]').value === 'Nuevo medicamento', 'No copia el nombre');
             assert(panel.querySelector('[data-laboratorio-medicamento]').type === 'hidden', 'Laboratorio visible en medicamento');
             form.elements.id_distribuidor.value = 'Laboratorio actualizado';

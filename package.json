@@ -9,6 +9,7 @@
     "scripts": {
         "start": "electron .",
         "demo": "electron . --demo",
+        "build:windows": "node empaquetar-windows.cjs",
         "test": "node --test compras-servicio.test.cjs compras-reporte.test.cjs lotes-reporte.test.cjs reporte-pdf.test.cjs equivalencias-lote.test.cjs proveedores-servicio.test.cjs modulos.test.cjs calculo-ventas.test.cjs ventas-servicios.test.cjs",
         "test:compras-paquetes": "node compras-formas-integracion.test.cjs",
         "test:db": "node esquema.test.cjs",

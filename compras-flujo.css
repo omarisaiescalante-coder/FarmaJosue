@@ -216,10 +216,26 @@ body[data-module="compras"] #comprasEncabezado .compras-dato-lectura { color: wh
 body[data-module="compras"] #comprasEncabezado::before { border-bottom-color: #ffffff35; }
 body[data-module="compras"] .compras-pagos { padding: 24px; border-radius: 8px; border-top: 0; }
 body[data-module="compras"] .compras-layout input::placeholder { text-align: center; }
+.aviso-proveedor-medicamento:not(:empty) {
+    margin-bottom: 8px;
+    padding: 8px;
+    border-radius: 6px;
+    background: #fff3cd;
+    color: #523900;
+    font-size: 13px;
+}
+
 body[data-module="compras"] .medicamentos-sugerencias {
     position: fixed;
     inset: auto;
-    margin: 0;
+    top: anchor(bottom);
+    left: anchor(left);
+    width: anchor-size(width);
+    max-height: min(240px, 40dvh);
+    box-sizing: border-box;
+    margin: 6px 0 0;
+    position-try-fallbacks: flip-block;
+    position-visibility: anchors-visible;
     padding: 6px;
     overflow-y: auto;
     border: 1px solid #dde6ed;

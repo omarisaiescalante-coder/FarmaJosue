@@ -5,6 +5,8 @@ const limpiar = document.getElementById('clearButton');
 let usuario;
 let comprasRegistradas = [];
 let catalogoMedicamentos = [];
+let continuarRegistroMedicamento = null;
+let temporizadorMensaje;
 let siguienteLote = 0;
 let siguienteFactura;
 let lotesAgregados = [];
@@ -412,6 +414,19 @@ function agregarRegistroMedicamento(lote, selector, buscador) {
     });
     const mostrar = () => {
         cerrarSugerencias();
+        actualizarLaboratorios();
+        if (!campos.laboratorio.value) {
+            const nombrePendiente = buscador.value.trim();
+            continuarRegistroMedicamento = () => {
+                if (lote.isConnected && buscador.value.trim() === nombrePendiente && !selector.value) mostrar();
+            };
+            const proveedor = document.getElementById('buscarProveedor') || form.elements.id_distribuidor;
+            const aviso = document.getElementById('avisoProveedorMedicamento');
+            if (aviso) aviso.textContent = 'Seleccioná el laboratorio o proveedor de la compra para registrar el medicamento.';
+            proveedor.focus();
+            return;
+        }
+        continuarRegistroMedicamento = null;
         campos.nombre.value = buscador.value.trim();
         campos.codigo.value = '';
         panel.hidden = panel.disabled = false;
@@ -424,6 +439,9 @@ function agregarRegistroMedicamento(lote, selector, buscador) {
     lista.id = `${selector.id}-opciones`;
     lista.className = 'medicamentos-sugerencias';
     lista.setAttribute('popover', 'auto');
+    const ancla = `--${lista.id}`;
+    buscador.style.anchorName = ancla;
+    lista.style.positionAnchor = ancla;
     lista.setAttribute('role', 'listbox');
     buscador.setAttribute('role', 'combobox');
     buscador.setAttribute('aria-autocomplete', 'list');
@@ -473,14 +491,6 @@ function agregarRegistroMedicamento(lote, selector, buscador) {
             opcion.addEventListener('mousedown', evento => evento.preventDefault());
             lista.append(opcion);
         }
-        const posicion = buscador.getBoundingClientRect();
-        lista.style.left = `${posicion.left}px`;
-        lista.style.width = `${posicion.width}px`;
-        const debajo = window.innerHeight - posicion.bottom;
-        const arriba = debajo < 160 && posicion.top > debajo;
-        lista.style.top = arriba ? 'auto' : `${posicion.bottom + 6}px`;
-        lista.style.bottom = arriba ? `${window.innerHeight - posicion.top + 6}px` : 'auto';
-        lista.style.maxHeight = `${Math.max(48, Math.min(240, (arriba ? posicion.top : debajo) - 12))}px`;
         if (!lista.matches(':popover-open')) lista.showPopover();
         buscador.setAttribute('aria-expanded', 'true');
     };
@@ -525,8 +535,8 @@ function agregarRegistroMedicamento(lote, selector, buscador) {
     guardarNuevo.addEventListener('click', async () => {
         actualizarLaboratorios();
         if (!campos.laboratorio.value) {
-            estado.textContent = 'Escribí el laboratorio o proveedor de la compra antes de registrar el medicamento.';
-            form.elements.id_distribuidor.focus(); return;
+            estado.textContent = 'Cerrá esta ventana y seleccioná el laboratorio o proveedor de la compra.';
+            return;
         }
         if (!Object.values(campos).every(input => input.reportValidity())) return;
         const datos = Object.fromEntries(Object.entries(campos).map(([nombre, input]) => [nombre, input.value]));
@@ -540,7 +550,7 @@ function agregarRegistroMedicamento(lote, selector, buscador) {
             buscador.setCustomValidity('');
             selector.dispatchEvent(new Event('change'));
             cerrar();
-            mensaje(`Medicamento ${medicamento.codigo} registrado. Completá los datos del lote.`);
+            mensaje(`Medicamento ${medicamento.codigo} registrado. Completá los datos del lote.`, false, 4000);
         } catch (error) { estado.textContent = error.message; }
         finally { guardarNuevo.disabled = cancelar.disabled = guardar.disabled = false; }
     });
@@ -558,11 +568,18 @@ function agregarRegistroMedicamento(lote, selector, buscador) {
     seccion.append(modal); lote.append(seccion);
 }
 
-function mensaje(texto, error = false) {
+function mensaje(texto, error = false, duracion = 0) {
+    clearTimeout(temporizadorMensaje);
     const elemento = document.getElementById('message');
     elemento.textContent = error ? '' : texto;
     elemento.className = error ? '' : 'alert alert-success';
     if (error) mostrarErroresCompra([texto]);
+    if (duracion) {
+        temporizadorMensaje = setTimeout(() => {
+            elemento.textContent = '';
+            elemento.className = '';
+        }, duracion);
+    }
 }
 
 function mostrarErroresCompra(errores) {
@@ -608,6 +625,9 @@ async function solicitar(promesa) {
     return respuesta.datos;
 }
 function limpiarFormulario() {
+    continuarRegistroMedicamento = null;
+    const aviso = document.getElementById('avisoProveedorMedicamento');
+    if (aviso) aviso.textContent = '';
     lotesAgregados = [];
     loteEnEdicion = null;
     pintarLotesAgregados();
@@ -712,6 +732,18 @@ function crearFormulario(config, proveedores) {
     });
     limpiarFormulario();
     configurarProveedores(proveedores);
+    const modalProveedores = document.getElementById('proveedoresModal');
+    const avisoMedicamento = document.getElementById('avisoProveedorMedicamento');
+    const reanudarRegistro = () => {
+        if (avisoMedicamento && form.elements.id_distribuidor.value) avisoMedicamento.textContent = '';
+        if (!continuarRegistroMedicamento || modalProveedores?.open || !form.elements.id_distribuidor.value) return;
+        const continuar = continuarRegistroMedicamento;
+        continuarRegistroMedicamento = null;
+        continuar();
+    };
+    form.elements.id_distribuidor.addEventListener('input', () => queueMicrotask(reanudarRegistro));
+    form.elements.id_distribuidor.addEventListener('change', () => queueMicrotask(reanudarRegistro));
+    modalProveedores?.addEventListener('close', reanudarRegistro);
 }
 // El modal reutiliza la consulta autorizada de Compras.
 async function verLotes(compra) {

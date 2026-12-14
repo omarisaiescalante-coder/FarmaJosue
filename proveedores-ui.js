@@ -8,11 +8,17 @@ function configurarProveedores(proveedores) {
     buscar.required = true; buscar.setAttribute('form', 'recordForm');
     buscar.setAttribute('role', 'combobox'); buscar.setAttribute('aria-autocomplete', 'list');
     buscar.setAttribute('aria-controls', 'opcionesProveedores'); buscar.setAttribute('aria-expanded', 'false');
+    buscar.setAttribute('aria-describedby', 'avisoProveedorMedicamento');
     grupo.querySelector('label').htmlFor = buscar.id;
     const opciones = document.createElement('div'); opciones.id = 'opcionesProveedores';
     opciones.className = 'proveedores-opciones'; opciones.hidden = true; opciones.setAttribute('role', 'listbox');
     opciones.setAttribute('popover', 'manual');
     const combobox = document.createElement('div'); combobox.className = 'proveedores-combobox';
+    const avisoMedicamento = document.createElement('div');
+    avisoMedicamento.id = 'avisoProveedorMedicamento';
+    avisoMedicamento.className = 'aviso-proveedor-medicamento';
+    avisoMedicamento.setAttribute('role', 'status');
+    grupo.append(avisoMedicamento);
     combobox.append(buscar, opciones);
     grupo.append(combobox);
     document.getElementById('proveedoresModal')?.remove();
