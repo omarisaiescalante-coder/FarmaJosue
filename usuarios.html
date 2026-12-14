@@ -160,5 +160,22 @@
         </div>
         <!-- Mensaje inicial mientras se verifica el acceso; también muestra fallos de conexión. -->
         <p id="sesion-mensaje" class="contenido" role="status">Verificando sesión...</p>
+        <dialog id="confirmar-baja" aria-labelledby="baja-titulo" aria-describedby="baja-cuenta baja-aviso">
+            <form method="dialog">
+                <div class="baja-contenido">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7"/>
+                    </svg>
+                    <h2 id="baja-titulo">¿Eliminar esta cuenta?</h2>
+                    <div id="baja-cuenta"><strong id="baja-nombre"></strong><span id="baja-usuario"></span></div>
+                    <p id="baja-aviso">Esta persona perderá el acceso a FarmaJosué. La eliminación es permanente.</p>
+                </div>
+                <div class="baja-botones">
+                    <button value="cancelar" autofocus>Cancelar</button>
+                    <button value="eliminar">Eliminar cuenta</button>
+                </div>
+            </form>
+        </dialog>
     </body>
 </html>
+

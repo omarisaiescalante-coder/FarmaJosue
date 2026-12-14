@@ -81,3 +81,4 @@ test('valida edad y DNI en el servidor', async () => {
         assert(!e.consultas.some(c => c.sql.startsWith('INSERT')));
     }
 });
+

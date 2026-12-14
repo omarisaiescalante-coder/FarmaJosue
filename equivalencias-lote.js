@@ -24,3 +24,4 @@
     if (typeof module !== 'undefined') module.exports = { equivalenciasLote };
     else root.equivalenciasLote = equivalenciasLote;
 })(typeof window !== 'undefined' ? window : globalThis);
+

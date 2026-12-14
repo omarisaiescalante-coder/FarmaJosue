@@ -47,3 +47,4 @@ test('Rechaza equivalencias incompletas, fracciones, excedentes y cantidades inc
 
     assert.throws(() => validarEmpaque({ ...datos(), tipo_medicamento: 'Frasco' }), /pastillas/);
 });
+

@@ -296,3 +296,4 @@ test('No admite precios incompletos en presentaciones habilitadas', () => {
     const { validarEmpaque } = require('./empaques');
     assert.throws(() => validarEmpaque({tipo_medicamento:'Frasco', modalidad_venta:'Caja y unidad', paquetes_por_caja:10, precio_venta:100}));
 });
+

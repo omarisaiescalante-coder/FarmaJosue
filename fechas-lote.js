@@ -25,3 +25,4 @@
     if (typeof module !== 'undefined') module.exports = { limitesFechasLote, fechaValida, erroresFechasLote };
     else Object.assign(root, { limitesFechasLote, erroresFechasLote });
 })(typeof window !== 'undefined' ? window : globalThis);
+

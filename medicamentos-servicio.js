@@ -57,7 +57,7 @@ async function lotes(db, sesion, id) {
 }
 
 async function actualizar(db, sesion, datos) {
-    await autorizar(db, sesion, 'medicamentos');
+    await autorizar(db, sesion, 'editarMedicamentos');
     const id = Number(datos?.id), nombre = String(datos?.nombre || '').trim(), categoria = String(datos?.categoria || '').trim();
     if (!Number.isSafeInteger(id) || id < 1) throw new Error('Medicamento inválido.');
     if (!nombre || nombre.length > 150 || categoria.length > 100) throw new Error('Revisa el nombre y la categoría.');
@@ -96,3 +96,4 @@ async function reporteVencimientos(db, sesion, datos) {
 }
 
 module.exports = { listar, lotes, actualizar, reporteVencimientos };
+

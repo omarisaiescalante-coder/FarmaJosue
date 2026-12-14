@@ -48,3 +48,4 @@ test('calcula el cambio y detecta pago insuficiente', () => {
     assert.deepEqual(C.calcularCambio(2300, 5000), { suficiente: true, cambio: 2700, faltante: 0 });
     assert.deepEqual(C.calcularCambio(2300, 2000), { suficiente: false, cambio: 0, faltante: 300 });
 });
+

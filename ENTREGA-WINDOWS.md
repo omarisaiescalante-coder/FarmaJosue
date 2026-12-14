@@ -9,3 +9,5 @@
 El programa incluye Electron y funciona sin instalar Node.js en la PC del cliente. Requiere una conexión al servidor MySQL. Consulta `MANUAL-USUARIO.md` para el uso diario.
 
 Para volver a generar el ZIP desde el código fuente, instala las dependencias con `npm.cmd ci` y ejecuta `npm.cmd run build:windows`. El comando indica la ruta del ZIP generado dentro de `dist`.
+
+

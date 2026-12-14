@@ -167,3 +167,4 @@ app.whenReady().then(async () => {
     } catch (error) { console.error(error); process.exitCode = 1; }
     finally { ventana.destroy(); app.exit(process.exitCode || 0); }
 });
+

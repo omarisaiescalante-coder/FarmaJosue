@@ -96,3 +96,5 @@ el resultado observado.
 
 Cuando la farmacia valide la instalación, registrar quién recibió el sistema,
 qué flujo pudo completar y qué observaciones dejó para la entrega.
+
+

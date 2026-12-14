@@ -54,6 +54,8 @@ Selecciona el período y pulsa **Consultar**. Si necesitas conservar el reporte,
 
 Con una cuenta de **Administrador**, abre **Usuarios**. Para un alta, completa la identidad, el teléfono, los datos de acceso y el rol. Para editar una cuenta, selecciónala en el directorio. Si la persona ya no debe acceder, cambia su estado a **Inactivo** y guarda.
 
+Para borrar una cuenta sin operaciones vinculadas, pulsa **Eliminar** junto a **Editar** y confirma el nombre de usuario. La eliminación es permanente. La cuenta de la sesión actual está protegida. Si hay historial, utiliza **Inactivo** para bloquear el acceso.
+
 ## Resolver errores frecuentes
 
 | Mensaje o situación | Qué revisar |
@@ -62,3 +64,5 @@ Con una cuenta de **Administrador**, abre **Usuarios**. Para un alta, completa l
 | La cantidad excede las existencias | Comprueba el saldo de la presentación en el lote seleccionado y ajusta la cantidad del carrito. |
 | Pago insuficiente | Verifica el efectivo entregado y corrige el monto recibido. |
 | La aplicación informa un error de MySQL | Comunica el mensaje al responsable técnico. Si el error ocurrió al guardar, comprueba el historial antes de repetir la operación. |
+
+

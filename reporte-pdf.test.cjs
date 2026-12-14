@@ -49,3 +49,4 @@ test('Vencimientos impide exportar si el resultado desaparece al elegir el desti
     await assert.rejects(guardarReportePDF(deps, { ...datos, tipo: 'vencimientos' }), /reporte se cerró/);
     assert(!deps.llamadas.some(l => l.archivo));
 });
+

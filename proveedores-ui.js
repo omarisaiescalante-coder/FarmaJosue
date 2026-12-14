@@ -151,3 +151,4 @@ function configurarProveedores(proveedores) {
     selector.addEventListener('input', () => { buscar.value = selector.value; buscar.setCustomValidity(selector.value ? '' : 'Seleccioná un proveedor existente o registralo.'); });
     document.getElementById('recordForm').addEventListener('reset', () => { buscar.value = ''; buscar.setCustomValidity(''); cerrarLista(); });
 }
+

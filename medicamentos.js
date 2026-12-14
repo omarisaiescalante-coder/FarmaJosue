@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let catalogo = [];
+let puedeEditar = false;
 function mensaje(texto) { $('medicamentos-mensaje').textContent = texto; }
 async function solicitar(promesa) {
     const r = await promesa;
@@ -124,9 +125,8 @@ function loteProximo(m) {
         .sort((a, b) => a.fecha_vencimiento.localeCompare(b.fecha_vencimiento))[0] || null;
 }
 
-function htmlLotes(m) {
-    if (!m.lotes.length) return '<p class="med-sin">No hay lotes registrados.</p>';
-    return m.lotes.map(l => {
+function htmlLotes(m, lotes) {
+    return lotes.map(l => {
         const r = restante(l.fecha_vencimiento);
         const clase = r.vencido ? 'tiempo-vencido' : (r.dias <= 90 ? 'tiempo-pronto' : 'tiempo-ok');
         return `<div class="med-lote${r.vencido ? ' lote-vencido' : ''}">
@@ -142,6 +142,7 @@ async function cargarMedicamentos() {
     catalogo = await solicitar(window.farmacia.listarMedicamentos());
     $('tarjetero').innerHTML = catalogo.map(m => {
         const lp = loteProximo(m);
+        const lotesConStock = m.lotes.filter(l => l.cantidad > 0);
         const conReceta = m.restriccion === 'Con Receta Medica';
         return `<article class="med-card">
         <div class="med-head">
@@ -158,11 +159,11 @@ async function cargarMedicamentos() {
             <div class="med-precios" aria-label="Precios del lote">${htmlPrecios(presDeLote(m, lp))}</div>`
                  : '<p class="med-sin">Sin lotes vigentes con stock</p>'}
         </div>
-        <button type="button" class="med-editar" data-editar="${m.id_medicamento}">Editar</button>
-        ${m.lotes.length ? `<details class="med-detalle">
-            <summary>Ver lotes <span>${m.lotes.length}</span></summary>
-            <div class="med-lista-lotes">${htmlLotes(m)}</div>
-        </details>` : '<p class="med-sin">Sin lotes registrados</p>'}
+        ${puedeEditar ? `<button type="button" class="med-editar" data-editar="${m.id_medicamento}">Editar</button>` : ''}
+        ${lotesConStock.length ? `<details class="med-detalle">
+            <summary>Ver lotes <span>${lotesConStock.length}</span></summary>
+            <div class="med-lista-lotes">${htmlLotes(m, lotesConStock)}</div>
+        </details>` : ''}
     </article>`;
     }).join('') || '<p>No hay medicamentos registrados.</p>';
 }
@@ -205,8 +206,10 @@ $('salir').addEventListener('click', async () => {
         const s = await window.farmacia.obtenerSesion();
         if (s.error) throw new Error(s.error);
         if (!s.usuario) { window.location.replace('index.html'); return; }
+        puedeEditar = ['Administrador', 'Dispensador'].includes(s.usuario.rol);
         $('sesion-nombre').textContent = s.usuario.nombre + ' ' + s.usuario.apellido;
         $('sesion-rol').textContent = s.usuario.rol;
         await cargarMedicamentos();
     } catch (error) { mensaje(error.message); }
 })();
+

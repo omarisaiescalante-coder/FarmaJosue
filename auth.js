@@ -44,3 +44,4 @@ async function autenticar(db, usuario, contrasena) {
 
 // Permite que otros archivos utilicen estas funciones.
 module.exports = { autenticar, verificarContrasena };
+

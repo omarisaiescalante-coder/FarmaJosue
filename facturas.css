@@ -114,3 +114,4 @@
     .factura-cabecera, .factura-datos, .factura-pie { break-inside: avoid; }
     .factura-datos .factura-total { background: transparent; color: #000; border-top: 1px solid #555; }
 }
+

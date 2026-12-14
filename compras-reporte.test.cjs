@@ -59,3 +59,4 @@ test('Autoriza en el servidor, valida fechas reales y filtra ambos extremos medi
     assert.match(consultas.at(-1)[0], /DATE_ADD\(\?, INTERVAL 1 DAY\)/);
     assert.match(consultas.at(-1)[0], /l\.cantidad_empaques, l\.precio_empaque/);
 });
+ 

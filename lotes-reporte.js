@@ -22,3 +22,4 @@ function prepararReporteLotes(filas, medicamentos, desde, hasta) {
     return { desde, hasta, lotes, medicamentos: ordenados };
 }
 module.exports = { prepararReporteLotes };
+

@@ -67,3 +67,4 @@ $('salir').addEventListener('click', async () => { try { await window.farmacia.c
         setInterval(() => { cargar().catch(() => {}); }, 5000);
     } catch (error) { mensaje(error.message); }
 })();
+

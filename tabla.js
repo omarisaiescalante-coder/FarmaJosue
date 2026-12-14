@@ -16,7 +16,9 @@ function datosLote(lote) {
     return { ...Object.fromEntries([...lote.querySelectorAll('[data-campo]')]
         .filter(input => !input.disabled && !['nombre_medicamento', 'laboratorio'].includes(input.dataset.campo))
         .map(input => [input.dataset.campo, input.value])),
-        formas_venta: [...lote.querySelectorAll('[data-forma-venta]')].map(f => ({ nombre: f.querySelector('select').value, precio: f.querySelector('[data-precio-venta]').value, cantidad: f.querySelector('[data-equivalencia]').value })),
+        formas_venta: [...lote.querySelectorAll('[data-forma-venta]')]
+            .filter(f => !f.querySelector('select').disabled)
+            .map(f => ({ nombre: f.querySelector('select').value, precio: f.querySelector('[data-precio-venta]').value, cantidad: f.querySelector('[data-equivalencia]').value })),
         numero_automatico: !lote.querySelector('[data-campo="numero_lote"]').value.trim() };
 }
 
@@ -213,6 +215,8 @@ function agregarLote() {
     const ajustarEmpaque = () => {
         campo('tipo_medicamento').parentElement.hidden = false;
         campo('tipo_medicamento').required = true;
+        ventas.hidden = !campo('tipo_medicamento').value;
+        for (const control of filas.querySelectorAll('input, select, button')) control.disabled = ventas.hidden;
         const pastilla = campo('tipo_medicamento').value === 'Pastilla';
         campo('presentacion_ingreso').value = 'Paquete';
         campo('paquetes_por_caja').previousElementSibling.textContent = pastilla ? 'Blísteres por caja' : 'Unidades por caja';
@@ -224,7 +228,7 @@ function agregarLote() {
         const seleccionadas = [...filas.querySelectorAll('select')].map(input => input.value);
         for (const select of filas.querySelectorAll('select')) for (const opcion of select.options)
             opcion.disabled = (opcion.value !== select.value && seleccionadas.includes(opcion.value)) || (opcion.value === 'Blister' && !pastilla);
-        agregarForma.disabled = filas.children.length >= 3;
+        agregarForma.disabled = ventas.hidden || filas.children.length >= 3;
         for (const fila of filas.children) {
             const nombre = fila.querySelector('select').value;
             const etiquetas = {
@@ -614,6 +618,11 @@ function mostrarErroresCompra(errores) {
 function validarCamposCompra(campos) {
     const invalido = [...campos].find(campo => campo.willValidate && !campo.validity.valid);
     if (!invalido) return true;
+    if (invalido.id === 'id_distribuidor' || invalido.id === 'buscarProveedor') {
+        mostrarErroresCompra(['Seleccioná el laboratorio o proveedor de la compra.']);
+        (document.getElementById('buscarProveedor') || invalido).focus();
+        return false;
+    }
     const etiqueta = invalido.labels?.[0]?.textContent.trim();
     mostrarErroresCompra([etiqueta ? `${etiqueta}. ${invalido.validationMessage}` : invalido.validationMessage]);
     invalido.focus();
@@ -891,5 +900,6 @@ async function iniciar() {
     } catch (error) { mensaje(error.message, true); }
 }
 iniciar();
+
 
 

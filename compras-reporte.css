@@ -55,3 +55,4 @@
     :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) h3 { break-after: avoid; }
     :is(.imprimiendo-reporte-compras, .imprimiendo-reporte-vencimientos) * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+

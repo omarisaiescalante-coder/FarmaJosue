@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('farmacia', {
 
     // Solicita la lista de usuarios sin contraseñas.
     listarUsuarios: () => ipcRenderer.invoke('usuarios:listar'),
+    eliminarUsuario: (id) => ipcRenderer.invoke('usuarios:eliminar', id),
 
     // Envía los datos del formulario para crear o actualizar un usuario.
     guardarUsuario: (datos) => ipcRenderer.invoke('usuarios:guardar', datos),
@@ -65,3 +66,4 @@ contextBridge.exposeInMainWorld('farmacia', {
         reportePdf: datos => ipc.invoke('medicamentos:reportePdf', datos),
     });
 }
+

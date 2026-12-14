@@ -9,3 +9,4 @@ if errorlevel 1 (
 )
 echo Accesos directos creados en Inicio y en el escritorio.
 pause
+

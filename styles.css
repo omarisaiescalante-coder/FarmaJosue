@@ -1161,7 +1161,18 @@ body[data-module="ventas"] .ventas-catalogo,
 body[data-module="ventas"] .ventas-cobro { display: flex; flex-direction: column; }
 body[data-module="ventas"] .ventas-medicamentos,
 body[data-module="ventas"] .ventas-resumen { flex: 1; min-width: 0; }
-body[data-module="ventas"] #resultados { max-height: 430px; overflow-y: auto; }
+body[data-module="ventas"] #resultados {
+    max-height: 430px;
+    overflow-y: auto;
+    gap: 12px;
+    padding-right: 6px;
+}
+body[data-module="ventas"] #resultados > .venta-medicamento {
+    padding: 10px 14px;
+    border: 1px solid #abc5d8;
+    border-left: 4px solid #28658d;
+    border-radius: 8px;
+}
 body[data-module="ventas"] .ventas-resumen > .table-responsive {
     flex: 1;
     min-height: 120px;
@@ -1574,3 +1585,4 @@ body[data-module="ventas"] .ventas-resumen > .d-flex { gap: 12px; flex-wrap: wra
 .descuento-especial { color: #8a6500; font-weight: 600; }
 .descuento-fila { color: #8395a2; }
 .descuento-fila.descuento-activo { color: #235a82; font-weight: 600; }
+

@@ -36,3 +36,4 @@ function agruparReporte(filas, desde, hasta) {
     return { desde, hasta, bloques: [...bloques.values()], totalCentavos };
 }
 module.exports = { agruparReporte };
+

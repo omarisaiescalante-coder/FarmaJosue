@@ -1,5 +1,6 @@
 ﻿const permisos = {
     medicamentos: ['Administrador', 'Cajero', 'Dispensador'],
+    editarMedicamentos: ['Administrador', 'Dispensador'],
     ventas: ['Administrador', 'Cajero'],
     compras: ['Administrador', 'Dispensador'],
 };
@@ -18,3 +19,4 @@ async function autorizar(db, sesion, modulo) {
 }
 
 module.exports = { autorizar };
+
