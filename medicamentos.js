@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let catalogo = [];
+let puedeEditar = false;
 function mensaje(texto) { $('medicamentos-mensaje').textContent = texto; }
 async function solicitar(promesa) {
     const r = await promesa;
@@ -158,7 +159,7 @@ async function cargarMedicamentos() {
             <div class="med-precios" aria-label="Precios del lote">${htmlPrecios(presDeLote(m, lp))}</div>`
                  : '<p class="med-sin">Sin lotes vigentes con stock</p>'}
         </div>
-        <button type="button" class="med-editar" data-editar="${m.id_medicamento}">Editar</button>
+        ${puedeEditar ? `<button type="button" class="med-editar" data-editar="${m.id_medicamento}">Editar</button>` : ''}
         ${lotesConStock.length ? `<details class="med-detalle">
             <summary>Ver lotes <span>${lotesConStock.length}</span></summary>
             <div class="med-lista-lotes">${htmlLotes(m, lotesConStock)}</div>
@@ -205,6 +206,7 @@ $('salir').addEventListener('click', async () => {
         const s = await window.farmacia.obtenerSesion();
         if (s.error) throw new Error(s.error);
         if (!s.usuario) { window.location.replace('index.html'); return; }
+        puedeEditar = ['Administrador', 'Dispensador'].includes(s.usuario.rol);
         $('sesion-nombre').textContent = s.usuario.nombre + ' ' + s.usuario.apellido;
         $('sesion-rol').textContent = s.usuario.rol;
         await cargarMedicamentos();

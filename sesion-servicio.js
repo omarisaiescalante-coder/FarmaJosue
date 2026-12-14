@@ -1,5 +1,6 @@
 ﻿const permisos = {
     medicamentos: ['Administrador', 'Cajero', 'Dispensador'],
+    editarMedicamentos: ['Administrador', 'Dispensador'],
     ventas: ['Administrador', 'Cajero'],
     compras: ['Administrador', 'Dispensador'],
 };

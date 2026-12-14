@@ -8,10 +8,10 @@ const usuarios = require('./usuarios');
 const { autorizar } = require('./sesion-servicio');
 
 test('Los permisos se verifican con el rol activo de la base y no con el declarado en la sesión', async () => {
-    const matriz = { Administrador: ['medicamentos', 'ventas', 'compras'], Cajero: ['medicamentos', 'ventas'], Dispensador: ['medicamentos', 'compras'] };
+    const matriz = { Administrador: ['medicamentos', 'editarMedicamentos', 'ventas', 'compras'], Cajero: ['medicamentos', 'ventas'], Dispensador: ['medicamentos', 'editarMedicamentos', 'compras'] };
     for (const [rol, modulos] of Object.entries(matriz)) {
         const db = { execute: async (_sql, args) => [args.slice(1).includes(rol) ? [{ id_usuario: 1 }] : []] };
-        for (const modulo of ['medicamentos', 'ventas', 'compras']) {
+        for (const modulo of ['medicamentos', 'editarMedicamentos', 'ventas', 'compras']) {
             const resultado = autorizar(db, { id_usuario: 1, rol: 'Administrador' }, modulo);
             if (modulos.includes(modulo)) await resultado;
             else await assert.rejects(resultado);
