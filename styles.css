@@ -1237,6 +1237,19 @@ body[data-module="ventas"] [data-cantidad-venta][aria-invalid="true"] { border-c
     border-radius: 1.25rem;
     box-shadow: 0 24px 70px rgb(18 42 59 / 25%);
 }
+#cerrarDescuentoEspecialCabecera {
+    opacity: 1;
+    box-shadow: none;
+    outline: none;
+}
+#cerrarDescuentoEspecialCabecera:focus-visible {
+    background-color: #dfe6eb;
+}
+#dialogoDescuentoEspecial .venta-dialogo-acciones .btn {
+    min-height: 2rem;
+    padding: .3rem .65rem;
+    font-size: .875rem;
+}
 #dialogoDescuentoEspecial::backdrop,
 #dialogoVenta::backdrop { background: rgb(17 33 45 / 52%); }
 .venta-dialogo-cabecera {

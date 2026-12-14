@@ -158,24 +158,22 @@
         <form id="formDescuentoEspecial">
             <header class="venta-dialogo-cabecera">
                 <h2 id="tituloDescuentoEspecial" class="h5 mb-0">Descuento especial</h2>
+                <button id="cerrarDescuentoEspecialCabecera" type="button" class="btn-close ms-auto" aria-label="Cerrar descuento especial"></button>
             </header>
             <div class="venta-dialogo-cuerpo">
                 <p id="estadoDescuentoEspecial"></p>
                 <div id="campoDescuentoEspecial" hidden>
                     <label for="porcentajeEspecial" class="form-label">Descuento especial:</label>
                     <div class="input-group">
-                        <input id="porcentajeEspecial" class="form-control" type="number" min="1" max="100" step="1" aria-describedby="ayudaDescuentoEspecial" required disabled>
+                        <input id="porcentajeEspecial" class="form-control" type="number" min="1" max="100" step="1" required disabled>
                         <span class="input-group-text">%</span>
                     </div>
-                    <p id="ayudaDescuentoEspecial" class="form-text">Ingresa un porcentaje entero de 1 a 100. Se aplica a cada medicamento despu&eacute;s del descuento por edad, si corresponde.</p>
                 </div>
             </div>
             <footer class="venta-dialogo-acciones flex-wrap">
                 <button id="nuevoDescuentoEspecial" class="btn btn-primary" type="button">Nuevo descuento</button>
-                <button id="editarDescuentoEspecial" class="btn btn-outline-primary" type="button">Editar descuento</button>
                 <button id="desactivarDescuentoEspecial" class="btn btn-outline-danger" type="button">Desactivar descuento</button>
                 <button id="aplicarDescuentoEspecial" class="btn btn-primary" type="submit" hidden>Aplicar descuento</button>
-                <button id="cerrarDescuentoEspecial" class="btn btn-secondary" type="button">Cerrar</button>
             </footer>
         </form>
     </dialog>
