@@ -401,10 +401,12 @@ $('recibido').addEventListener('input', actualizarVenta);
 const dialogoDescuentoEspecial = $('dialogoDescuentoEspecial');
 const porcentajeEspecial = $('porcentajeEspecial');
 
-function mostrarCampoDescuento(valor) {
+function mostrarCampoDescuento() {
+    $('nuevoDescuentoEspecial').hidden = true;
+    $('desactivarDescuentoEspecial').hidden = true;
     $('campoDescuentoEspecial').hidden = false;
     porcentajeEspecial.disabled = false;
-    porcentajeEspecial.value = valor;
+    porcentajeEspecial.value = '';
     $('aplicarDescuentoEspecial').hidden = false;
     porcentajeEspecial.focus();
 }
@@ -414,17 +416,16 @@ $('abrirDescuentoEspecial').addEventListener('click', () => {
     $('estadoDescuentoEspecial').textContent = activo
         ? `Descuento especial activo: ${descuentoEspecial} %.`
         : 'Descuento especial desactivado.';
-    $('editarDescuentoEspecial').hidden = !activo;
+    $('nuevoDescuentoEspecial').hidden = false;
     $('desactivarDescuentoEspecial').hidden = !activo;
     $('campoDescuentoEspecial').hidden = true;
     $('aplicarDescuentoEspecial').hidden = true;
     porcentajeEspecial.disabled = true;
     dialogoDescuentoEspecial.showModal();
-    if (!activo) mostrarCampoDescuento('');
+    if (!activo) mostrarCampoDescuento();
 });
-$('nuevoDescuentoEspecial').addEventListener('click', () => mostrarCampoDescuento(''));
-$('editarDescuentoEspecial').addEventListener('click', () => mostrarCampoDescuento(descuentoEspecial));
-$('cerrarDescuentoEspecial').addEventListener('click', () => dialogoDescuentoEspecial.close());
+$('nuevoDescuentoEspecial').addEventListener('click', mostrarCampoDescuento);
+$('cerrarDescuentoEspecialCabecera').addEventListener('click', () => dialogoDescuentoEspecial.close());
 $('desactivarDescuentoEspecial').addEventListener('click', () => {
     cambiarDescuentoEspecial(0);
     dialogoDescuentoEspecial.close();
