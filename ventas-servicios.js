@@ -23,7 +23,7 @@ const loteAnteriorCompatible = `l.tipo_medicamento IS NULL AND NOT EXISTS (
 
 async function cargar(db, usuario) {
     await autorizar(db, usuario, 'ventas');
-    const [medicamentos] = await db.execute("SELECT id_medicamento, codigo, nombre, restriccion, stock_total, estado FROM medicamentos WHERE estado = 'Disponible' ORDER BY nombre");
+    const [medicamentos] = await db.execute("SELECT id_medicamento, codigo, nombre, restriccion, stock_total, estado FROM medicamentos WHERE estado IN ('Disponible', 'Agotado') ORDER BY nombre");
     const [presentaciones] = await db.execute(`SELECT p.*, l.id_lote AS id_lote_catalogo, l.numero_lote, l.cantidad_disponible,
         DATE_FORMAT(l.fecha_vencimiento, '%Y-%m-%d') AS vence_lote,
         l.tipo_medicamento, l.contenido_caja, l.paquetes_por_caja, l.unidades_por_blister

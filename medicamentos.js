@@ -152,7 +152,9 @@ async function cargarMedicamentos() {
             </div>
         </div>
         <div class="med-resumen">
-            ${lp ? `<span class="med-existencias">Lote <strong>${escapar(lp.numero_lote)}</strong>${puntoSemaforo(m, lp)}</span>
+            ${m.estado === 'Agotado' || (m.estado !== 'Inactivo' && m.stock_total <= 0)
+                ? '<span class="tiempo tiempo-vencido">Agotado</span>'
+                : lp ? `<span class="med-existencias">Lote <strong>${escapar(lp.numero_lote)}</strong>${puntoSemaforo(m, lp)}</span>
             <div class="med-precios" aria-label="Precios del lote">${htmlPrecios(presDeLote(m, lp))}</div>`
                  : '<p class="med-sin">Sin lotes vigentes con stock</p>'}
         </div>

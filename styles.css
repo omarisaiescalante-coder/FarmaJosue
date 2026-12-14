@@ -1061,7 +1061,14 @@ a:hover { color: #16456a; }
 }
 #login .principal:not(:disabled):hover { background: linear-gradient(180deg, #2463df, #194fb9); }
 #login .principal:disabled { opacity: .65; cursor: wait; }
-#login .error { color: #ffe4e4; }
+#login .error {
+    background: #fff0f0;
+    color: #821c24;
+    border: 1px solid #e29b9f;
+    border-left: 4px solid #b4232e;
+    font-weight: 700;
+    line-height: 1.45;
+}
 #login :focus-visible { outline-color: #a6d4ff; }
 #login .login-acceso > .pie { color: #99b7cd; font-size: 11px; }
 .login-decoracion { position: absolute; inset: 0; pointer-events: none; z-index: -1; }

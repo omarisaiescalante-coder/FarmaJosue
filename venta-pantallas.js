@@ -61,6 +61,7 @@ const reservadasEnLote = (idMed, idLote) => lineas()
     .filter((l) => l.id_medicamento === idMed && l.id_lote === idLote)
     .reduce((s, l) => s + l.cantidad * l.unidades_stock, 0);
 const loteVisible = pres => pres.id_lote ?? (pres.lotes_compatibles === 1 ? pres.id_lote_catalogo : null);
+const estaAgotado = med => med.estado === 'Agotado' || Number(med.stock_total) <= 0;
 
 function pintarResultados() {
     const q = normalizar($('buscarMedicamento').value.trim());
@@ -78,8 +79,9 @@ function pintarResultados() {
         return `<div class="list-group-item">
             <div class="d-flex justify-content-between align-items-center">
                 <strong>${escapar(m.nombre)}${m.restriccion === 'Con Receta Medica' ? ' <span class="badge text-bg-warning">Receta</span>' : ''}</strong>
+                ${estaAgotado(m) ? '<span class="badge text-bg-danger">Agotado</span>' : ''}
             </div>
-            ${[...lotes].map(([idLote, presentaciones]) => {
+            ${estaAgotado(m) ? '' : [...lotes].map(([idLote, presentaciones]) => {
                 const lote = presentaciones[0];
                 const identificacion = idLote === null
                     ? 'Lotes anteriores'
@@ -120,6 +122,7 @@ function fijarCantidad(id, nueva) {
     const pres = catalogo.presentaciones.find((p) => p.id_presentacion === id);
     const med = pres && catalogo.medicamentos.find((m) => m.id_medicamento === pres.id_medicamento);
     if (!pres || !med) return 'La presentación no está disponible.';
+    if (estaAgotado(med)) return 'El medicamento ' + med.nombre + ' está agotado.';
     const actual = carrito.get(id)?.cantidad || 0;
     const unidadesStock = Number(pres.unidades_stock);
     const otras = unidadesReservadas(med.id_medicamento) - actual * unidadesStock;
