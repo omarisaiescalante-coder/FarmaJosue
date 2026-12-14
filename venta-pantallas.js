@@ -76,7 +76,7 @@ function pintarResultados() {
     }
     $('resultados').innerHTML = lista.map((m) => {
         const lotes = porMedicamento.get(m.id_medicamento) || new Map();
-        return `<div class="list-group-item">
+        return `<div class="list-group-item venta-medicamento">
             <div class="d-flex justify-content-between align-items-center">
                 <strong>${escapar(m.nombre)}${m.restriccion === 'Con Receta Medica' ? ' <span class="badge text-bg-warning">Receta</span>' : ''}</strong>
                 ${estaAgotado(m) ? '<span class="badge text-bg-danger">Agotado</span>' : ''}
