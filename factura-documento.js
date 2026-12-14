@@ -27,15 +27,6 @@
         const moneda = lempiras === 1 ? 'lempira' : lempiras > 0 && lempiras % 1e6 === 0 ? 'de lempiras' : 'lempiras';
         return `${enteroEnLetras(lempiras)} ${moneda} con ${String(centavos % 100).padStart(2, '0')}/100`;
     }
-    function subtotales(detalle) {
-        if (!detalle.length || detalle.some(linea => linea.aplica_isv == null)) {
-            return fila('Desglose de ISV', 'Clasificación histórica no registrada');
-        }
-        const sumar = gravado => detalle.filter(l => Boolean(Number(l.aplica_isv)) === gravado)
-            .reduce((suma, l) => suma + Math.round(Number(l.subtotal) * 100) - Math.round(Number(l.descuento ?? 0) * 100), 0) / 100;
-        return fila('Base exenta', dinero(sumar(false))) + fila('Base gravada al 15 %', dinero(sumar(true)));
-    }
-
     function renderizarArticulo(articulo) {
         const cantidad = Number(articulo.cantidad);
         const presentacion = articulo.nombre_presentacion || 'Unidad';
@@ -84,8 +75,6 @@
             <dl class="factura-datos factura-importes">
                 ${fila('Subtotal', dinero(venta.subtotal))}
                 ${Number(venta.descuento) !== 0 && venta.descuento != null ? fila('Descuento', dinero(venta.descuento)) : ''}
-                ${subtotales(detalle)}
-                ${fila('ISV cobrado', dinero(venta.impuesto))}
                 <dt class="factura-total">Total</dt><dd class="factura-total">${dinero(venta.total)}</dd>
                 ${venta.metodo_pago === 'Efectivo' && venta.monto_recibido != null
                     ? fila('Recibido', dinero(venta.monto_recibido)) + fila('Cambio', dinero(venta.cambio)) : ''}

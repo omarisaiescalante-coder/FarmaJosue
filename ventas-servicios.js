@@ -23,7 +23,7 @@ const loteAnteriorCompatible = `l.tipo_medicamento IS NULL AND NOT EXISTS (
 
 async function cargar(db, usuario) {
     await autorizar(db, usuario, 'ventas');
-    const [medicamentos] = await db.execute("SELECT id_medicamento, codigo, nombre, restriccion, stock_total, estado, aplica_isv FROM medicamentos WHERE estado = 'Disponible' ORDER BY nombre");
+    const [medicamentos] = await db.execute("SELECT id_medicamento, codigo, nombre, restriccion, stock_total, estado FROM medicamentos WHERE estado = 'Disponible' ORDER BY nombre");
     const [presentaciones] = await db.execute(`SELECT p.*, l.id_lote AS id_lote_catalogo, l.numero_lote, l.cantidad_disponible,
         DATE_FORMAT(l.fecha_vencimiento, '%Y-%m-%d') AS vence_lote,
         l.tipo_medicamento, l.contenido_caja, l.paquetes_por_caja, l.unidades_por_blister
@@ -100,7 +100,7 @@ async function guardar(db, usuario, datos) {
         const lineas = [], acumuladas = new Map();
         let totalCentavos = 0, requiereReceta = false;
         for (const it of items) {
-            const [[p]] = await conn.execute(`SELECT p.*, m.nombre, m.restriccion, m.stock_total, m.aplica_isv, m.estado AS estado_medicamento
+            const [[p]] = await conn.execute(`SELECT p.*, m.nombre, m.restriccion, m.stock_total, m.estado AS estado_medicamento
                 FROM medicamento_presentaciones p JOIN medicamentos m USING (id_medicamento)
                 WHERE p.id_presentacion = ? FOR UPDATE`, [it.id]);
             if (!p || p.estado_medicamento !== 'Disponible' || p.estado === 'Inactiva') throw new Error('La presentación no está disponible.');
@@ -116,11 +116,11 @@ async function guardar(db, usuario, datos) {
             requiereReceta ||= p.restriccion === 'Con Receta Medica';
             lineas.push({ ...p, cantidad: it.cantidad, unidades, subtotal, precioCentavos: centavos, precioConfirmado: it.precioConfirmado });
         }
-        const calculo = C.calcularVenta(lineas.map(l => ({ precio: l.precioCentavos, cantidad: l.cantidad, aplicaIsv: Number(l.aplica_isv) === 1 })), edad);
+        const calculo = C.calcularVenta(lineas.map(l => ({ precio: l.precioCentavos, cantidad: l.cantidad })), edad, datos.descuento_especial);
         if (calculo.total > 9999999999) throw new Error('El total excede el máximo permitido.');
         if (datos.confirmacion && (
             lineas.some(l => l.precioConfirmado !== l.precioCentavos) ||
-            ['subtotal', 'descuento', 'isv', 'total'].some(campo => datos.confirmacion[campo] !== calculo[campo])
+            ['subtotal', 'descuento', 'total'].some(campo => datos.confirmacion[campo] !== calculo[campo])
         )) {
             await conn.rollback();
             return { requiereConfirmacion: true };
@@ -145,16 +145,16 @@ async function guardar(db, usuario, datos) {
             idCliente = r.insertId;
         }
         const dinero = centavos => (centavos / 100).toFixed(2);
-        const [v] = await conn.execute(`INSERT INTO ventas (numero_factura, id_usuario, id_cliente, subtotal, descuento, impuesto, total, metodo_pago, requiere_receta, monto_recibido, cambio, receta_presentada)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [randomBytes(12).toString('hex'), usuario.id_usuario, idCliente,
-            dinero(calculo.subtotal), dinero(calculo.descuento), dinero(calculo.isv), dinero(calculo.total), datos.metodo_pago,
+        const [v] = await conn.execute(`INSERT INTO ventas (numero_factura, id_usuario, id_cliente, subtotal, descuento, total, metodo_pago, requiere_receta, monto_recibido, cambio, receta_presentada)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [randomBytes(12).toString('hex'), usuario.id_usuario, idCliente,
+            dinero(calculo.subtotal), dinero(calculo.descuento), dinero(calculo.total), datos.metodo_pago,
             requiereReceta ? 1 : 0, recibido === null ? null : dinero(recibido), dinero(cambio), requiereReceta ? 1 : null]);
         const numeroFactura = 'FAC-' + String(v.insertId).padStart(6, '0');
         await conn.execute('UPDATE ventas SET numero_factura = ? WHERE id_venta = ?', [numeroFactura, v.insertId]);
         for (const l of lineas) {
-            const rebaja = Math.round(l.subtotal * calculo.porcentajeDescuento / 100);
-            const [detalle] = await conn.execute(`INSERT INTO detalles_venta (id_venta, id_medicamento, id_presentacion, presentacion, cantidad, precio_unitario, subtotal, nombre_medicamento, aplica_isv, descuento)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [v.insertId, l.id_medicamento, l.id_presentacion, l.nombre_presentacion, l.cantidad, l.precio_venta, dinero(l.subtotal), l.nombre, Number(l.aplica_isv) === 1 ? 1 : 0, dinero(rebaja)]);
+            const rebaja = C.descuentosLinea(l.subtotal, calculo.porcentajeDescuento, datos.descuento_especial);
+            const [detalle] = await conn.execute(`INSERT INTO detalles_venta (id_venta, id_medicamento, id_presentacion, presentacion, cantidad, precio_unitario, subtotal, nombre_medicamento, descuento)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, [v.insertId, l.id_medicamento, l.id_presentacion, l.nombre_presentacion, l.cantidad, l.precio_venta, dinero(l.subtotal), l.nombre, dinero(rebaja.edad + rebaja.especial)]);
             let falta = l.unidades;
             const [lotes] = await conn.execute(`SELECT l.id_lote, l.cantidad_disponible FROM lote l
                 JOIN medicamento_presentaciones p ON p.id_presentacion = ? AND p.id_medicamento = l.id_medicamento
@@ -186,7 +186,7 @@ async function reporte(db, usuario, datos) {
     siguiente.setUTCDate(siguiente.getUTCDate() + 1);
     const [filas] = await db.execute(`SELECT v.id_venta, v.numero_factura, c.dni AS dni_cliente,
         CONCAT(u.nombre, ' ', u.apellido) AS vendedor, DATE_FORMAT(v.fecha_venta, '%Y-%m-%d %H:%i:%s') AS fecha_venta,
-        v.subtotal, v.descuento, v.impuesto, v.total, v.metodo_pago, v.estado
+        v.subtotal, v.descuento, v.total, v.metodo_pago, v.estado
         FROM ventas v LEFT JOIN clientes c ON c.id_cliente = v.id_cliente JOIN usuarios u ON u.id_usuario = v.id_usuario
         WHERE v.fecha_venta >= ? AND v.fecha_venta < ? ORDER BY v.fecha_venta, v.id_venta`, [desde, siguiente.toISOString().slice(0, 10)]);
     const completadas = filas.filter(f => f.estado === 'Completada');
@@ -195,17 +195,18 @@ async function reporte(db, usuario, datos) {
     for (const f of completadas) porMetodo[f.metodo_pago] = Math.round(((porMetodo[f.metodo_pago] || 0) + Number(f.total)) * 100) / 100;
     return { ventas: filas, resumen: {
         cantidad: completadas.length, anuladas: filas.length - completadas.length,
-        subtotal: centavos('subtotal'), descuento: centavos('descuento'), impuesto: centavos('impuesto'), total: centavos('total'), porMetodo,
+        subtotal: centavos('subtotal'), descuento: centavos('descuento'), total: centavos('total'), porMetodo,
     } };
 }
 async function factura(db, usuario, id) {
     await autorizar(db, usuario, 'ventas');
     if (!Number.isSafeInteger(id) || id < 1) throw new Error('Venta inválida.');
-    const [[venta]] = await db.execute(`SELECT v.*, DATE_FORMAT(v.fecha_venta, '%Y-%m-%d %H:%i:%s') AS fecha_venta,
+    const [[venta]] = await db.execute(`SELECT v.id_venta, v.numero_factura, v.subtotal, v.descuento, v.total, v.metodo_pago,
+        v.estado, v.requiere_receta, v.monto_recibido, v.cambio, DATE_FORMAT(v.fecha_venta, '%Y-%m-%d %H:%i:%s') AS fecha_venta,
         c.dni AS dni_cliente, CONCAT(u.nombre, ' ', u.apellido) AS vendedor FROM ventas v
         LEFT JOIN clientes c USING (id_cliente) JOIN usuarios u USING (id_usuario) WHERE v.id_venta = ?`, [id]);
     if (!venta) throw new Error('Venta no encontrada.');
-    const [detalle] = await db.execute(`SELECT d.id_detalle_venta, COALESCE(d.nombre_medicamento, m.nombre) AS nombre, d.presentacion AS nombre_presentacion, d.cantidad, d.precio_unitario, d.subtotal, d.aplica_isv, d.descuento
+    const [detalle] = await db.execute(`SELECT d.id_detalle_venta, COALESCE(d.nombre_medicamento, m.nombre) AS nombre, d.presentacion AS nombre_presentacion, d.cantidad, d.precio_unitario, d.subtotal, d.descuento
         FROM detalles_venta d JOIN medicamentos m USING (id_medicamento) WHERE d.id_venta = ? ORDER BY d.id_detalle_venta`, [id]);
     const [lotes] = await db.execute(`SELECT a.id_detalle_venta, l.numero_lote,
         DATE_FORMAT(l.fecha_vencimiento, '%Y-%m-%d') AS vence_lote, a.cantidad_unidades

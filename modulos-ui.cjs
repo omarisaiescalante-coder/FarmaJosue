@@ -32,6 +32,29 @@ app.whenReady().then(async () => {
             await new Promise(r => setTimeout(r, 30));
             document.querySelector('[data-mas="1"]').click();
             assert(document.querySelector('[data-cantidad-venta]'), 'No agrega venta');
+            const elemento = id => document.getElementById(id);
+            function aplicarEspecial(valor) {
+                elemento('porcentajeEspecial').value = valor;
+                elemento('aplicarDescuentoEspecial').click();
+            }
+            elemento('abrirDescuentoEspecial').click();
+            assert(elemento('dialogoDescuentoEspecial').open, 'No abre el descuento especial');
+            aplicarEspecial(20);
+            assert(elemento('resDescEspecialEtiqueta').textContent === 'Descuento especial: 20 %', 'No muestra el porcentaje activo');
+            assert(elemento('resTotal').textContent === 'L. 2.40', 'No aplica el 20 %');
+            elemento('abrirDescuentoEspecial').click();
+            elemento('editarDescuentoEspecial').click();
+            assert(elemento('porcentajeEspecial').value === '20', 'No carga el porcentaje para editar');
+            aplicarEspecial(30);
+            assert(elemento('resTotal').textContent === 'L. 2.10', 'No actualiza el descuento');
+            elemento('abrirDescuentoEspecial').click();
+            elemento('nuevoDescuentoEspecial').click();
+            assert(elemento('porcentajeEspecial').value === '', 'El nuevo descuento debe empezar vacío');
+            aplicarEspecial(10);
+            assert(elemento('resTotal').textContent === 'L. 2.70', 'No reemplaza el descuento');
+            elemento('abrirDescuentoEspecial').click();
+            elemento('desactivarDescuentoEspecial').click();
+            assert(elemento('resDescEspecialEtiqueta').hidden && elemento('resTotal').textContent === 'L. 3.00', 'No desactiva el descuento');
             document.getElementById('buscarMedicamento').value = 'Prueba';
             document.getElementById('buscarMedicamento').dispatchEvent(new Event('input'));
             document.getElementById('dni').value = '0801199012345';
